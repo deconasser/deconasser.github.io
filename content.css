@@ -1,0 +1,53 @@
+/* Publication metadata: journal teal, conference indigo, distinctions gold. */
+.pub-journal .venue-name{color:#087b80;font-weight:600}
+.pub-conference .venue-name{color:#5549a0;font-weight:600}
+.publication-labels{display:flex;gap:7px;flex-wrap:wrap;margin:-5px 0 18px}
+.publication-label{display:inline-flex;align-items:center;gap:6px;font-size:14px;line-height:1.5;font-weight:600;padding:4px 9px;border-radius:5px;border:1px solid transparent}
+.venue-details{font-style:normal;color:var(--soft)}
+.about-copy{font-size:16px;line-height:1.8}
+.about-copy a{text-decoration:underline;text-decoration-color:#bbcbd7;text-underline-offset:4px}
+.about-copy .mentor-link{color:#1e6eae;font-weight:600;text-decoration:none}
+.about-copy .mentor-link:hover{color:#144c7b;text-decoration:none}
+.interests .eyebrow{color:var(--navy)}
+.interests .chips span{font-weight:600;border-radius:6px}
+.interests .chips span:nth-child(1){color:#235b9c;background:#eaf2ff;border-color:#ccddf7}
+.interests .chips span:nth-child(2){color:#7541a4;background:#f4edff;border-color:#dfcff1}
+.interests .chips span:nth-child(3){color:#167568;background:#e8f6f1;border-color:#c7e5dc}
+.presentation-label{color:#315a9a;background:#edf3fd;border-color:#d8e3f7;letter-spacing:.5px}
+.paper-award{color:#8a5811;background:#fff6e5;border-color:#efddb3}
+.paper-award svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.news-list{display:grid;gap:0}
+.news-item{display:grid;grid-template-columns:145px minmax(0,1fr);gap:22px;padding:16px 0;border-bottom:1px solid var(--line)}
+.news-item:first-child{padding-top:0}.news-item:last-child{border-bottom:0;padding-bottom:0}
+.news-item time{font-size:14px;color:var(--muted,var(--faint));padding-top:2px;white-space:nowrap}
+.news-item p{font-size:16px;line-height:1.7;color:var(--soft);margin:0}
+.news-item strong{font-weight:600;color:var(--ink)}.news-venue{color:#087b80;font-weight:600}
+.experience-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.experience-card{display:grid;grid-template-columns:54px minmax(0,1fr);align-items:start;gap:15px;padding:22px 18px 20px 0;min-width:0}
+.experience-card+.experience-card{border-left:1px solid var(--line);padding-left:19px;padding-right:0}
+.institution-logo{display:flex;align-items:center;justify-content:center;width:54px;height:64px;padding-top:3px}
+.institution-logo img{display:block;width:54px;height:54px;object-fit:contain}
+.vinuni-logo img{height:auto;max-height:64px}
+.experience-info{display:flex;flex-direction:column;align-self:stretch;min-width:0}
+.experience-info h3{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 8px;letter-spacing:-.2px;text-wrap:balance}
+.name-unit{white-space:nowrap}
+.experience-info .lab-name{font-size:16px;color:var(--soft);line-height:1.55;margin:0 0 10px}
+.position-name{font-size:15px;font-weight:600;color:#34465e;line-height:1.6;margin:0 0 8px}
+.advisors{font-size:14px;color:var(--soft);line-height:1.7;margin:0 0 14px}
+.advisors a{color:#416c91;text-decoration:underline;text-decoration-color:#c4d2dd;text-underline-offset:3px}
+.advisors a:hover{color:#1b4162;text-decoration-color:currentColor}
+.experience-info .experience-date{font-size:14px;font-weight:600;color:#6d7784;letter-spacing:.2px;margin:auto 0 0;padding-top:4px}
+.awards-list{display:grid}
+.award-item{display:grid;grid-template-columns:108px minmax(0,1fr);gap:24px;padding:20px 0;border-bottom:1px solid var(--line)}
+.award-item:first-child{padding-top:0}.award-item:last-child{border-bottom:0;padding-bottom:0}
+.award-item time{color:var(--faint);font-size:14px;padding-top:3px}
+.award-item h3{font-size:18px;font-weight:600;line-height:1.5;margin:0 0 5px}
+.award-item p{font-size:15px;line-height:1.7;color:var(--soft);margin:0}
+.visitors{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-bottom:26px;margin-bottom:24px}
+.visitors h2{font-size:24px;border:0;padding:0;margin:0}
+.flag-counter{display:block;line-height:0;max-width:100%;padding:4px 0}
+.flag-counter img{display:block;max-width:100%;height:auto;border:0}
+@media(max-width:560px){.visitors{align-items:flex-start;flex-direction:column;gap:16px}}
+@media(max-width:560px){.about-copy{font-size:15px}}
+@media(min-width:851px) and (max-width:1200px){.experience-grid{grid-template-columns:1fr}.experience-card{padding-right:0}.experience-card+.experience-card{border-left:0;border-top:1px solid var(--line);padding-left:0}}
+@media(max-width:650px){.experience-grid{grid-template-columns:1fr}.experience-card{padding:24px 0;grid-template-columns:50px minmax(0,1fr);gap:16px}.experience-card+.experience-card{border-left:0;border-top:1px solid var(--line);padding-left:0}.institution-logo,.institution-logo img{width:50px}.experience-info h3{font-size:18px}.news-item{grid-template-columns:1fr;gap:6px;padding-block:17px}.news-item time{font-size:14px}.award-item{grid-template-columns:1fr;gap:6px;padding-block:20px}.award-item h3{font-size:17px}.publication-label{font-size:14px}.publication-labels{margin-top:0}.advisors{font-size:14px}}
