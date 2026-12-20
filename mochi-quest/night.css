@@ -1,0 +1,67 @@
+#dusk{position:absolute;inset:0;pointer-events:none}
+.gate{position:absolute;bottom:27%;width:14%;max-height:51%;left:42%}
+.torch{filter:drop-shadow(0 0 4px gold);animation:glow 2s alternate infinite}
+#dusk i{position:absolute;width:4px;height:4px;background:#fffab1;border-radius:50%;box-shadow:0 0 5px 2px #ffda6a,0 0 14px 5px #ffb84788;animation:spark 5s infinite ease-in-out}
+@keyframes spark{0%,100%{opacity:0;transform:translate(-6px,5px)}40%{opacity:.94;transform:translate(12px,-17px)}75%{opacity:.5;transform:translate(-9px,-32px)}}
+@keyframes glow{to{opacity:.45}}
+#island #fox{cursor:pointer;animation:breathe 3s ease-in-out infinite;outline-offset:-6px;border-radius:45%}
+#fox svg{overflow:visible}
+#tail{transform-origin:129px 157px;animation:wag 1.2s ease-in-out infinite alternate}
+#eyes{transform-origin:100px 88px;animation:blink 5s infinite}
+#happy{display:none}
+#fox:is(.love,.win) #eyes{display:none}
+#fox:is(.love,.win) #happy{display:block}
+#fox:is(:hover,.love,.win,.listening) #tail{animation-duration:.32s}
+#fox.listening #head{animation:beat .65s infinite alternate ease-in-out}
+#fox.listening rect{fill:#c4acff;filter:drop-shadow(0 0 5px #adfaff)}
+#fox span,#fox:after{position:absolute;opacity:0;left:0;top:40%;font:bold 25px Georgia;color:#fff3a2;text-shadow:0 0 8px #fff5ad;pointer-events:none}
+#fox.listening span{animation:music 2.1s infinite}
+#fox span:nth-of-type(2){left:108%;animation-delay:-.8s}
+#fox span:nth-of-type(3){left:-12%;animation-delay:-1.4s;font-size:17px}
+#fox:after{left:96%;top:38%;font-size:32px}
+#fox.love:after,#fox.win:after,#fox.retry:after{content:'♥';color:#ffabbc;animation:music 1.4s both}
+#fox.win:after{content:'★';color:#ffea84}
+#fox.retry:after{content:'?';color:#fff}
+#fox:is(.win,.love)>svg{animation:hop .55s ease-in-out 2;transform-origin:50% 83%}
+#fox.retry #head{animation:tilt 1.35s}
+@keyframes tilt{35%,75%{transform:rotate(-13deg) translateY(4px)}}
+@keyframes breathe{50%{transform:translateY(-4px)}}
+@keyframes beat{from{transform:rotate(-6deg)}to{transform:rotate(7deg) translateY(4px)}}
+@keyframes wag{from{transform:rotate(-14deg)}to{transform:rotate(13deg)}}
+@keyframes blink{0%,44%,49%,52%,57%,100%{transform:scaleY(1)}46%,54%{transform:scaleY(.06)}}
+@keyframes music{0%{opacity:0;transform:scale(.4)}28%,65%{opacity:1}100%{opacity:0;transform:translate(-14px,-58px) rotate(18deg)}}
+@keyframes hop{20%{transform:scale(1.06,.92)}55%{transform:translateY(-11px) rotate(7deg)}}
+.maze button.on,#island #trail button.on{animation:aura 1.6s infinite alternate}
+@keyframes aura{to{box-shadow:0 0 0 4px #fff0ad,0 0 19px 5px #ffb635a6}}
+@media(max-width:760px){.gate{left:45%;width:21%}#dusk{left:26%}#fox:after,#fox span:nth-of-type(2){left:0}#fox span{font-size:18px}#dusk i{width:3px;height:3px}}
+@media(prefers-reduced-motion:reduce){html *,html *:after,html *:before{animation:none!important;transition:none!important}#dusk i{opacity:.5}}
+
+.passage{flex:1;position:relative;height:32px;overflow:hidden}
+.passage b{position:absolute;color:#ffb633;left:13%;animation:glow 1s infinite alternate}
+.passage b:last-child{left:78%;color:#a17ce9;animation-delay:-1s}
+#player:has(#run){overflow:hidden;padding-top:0;box-shadow:0 5px 20px #7459cb1a}
+#run{height:79px;position:relative;overflow:hidden;margin:0 -15px 12px;background:radial-gradient(circle at 81% 34%,#fff1bb 0 15px,#ffefaa33 16px 22px,transparent 23px),linear-gradient(#382d70,#9373d9 73%,#ffd6ab)}
+#run:before{content:"✧　·　✦　　　 ✧　　·　　✦　　 ✧";position:absolute;color:#fff2bb;font-size:12px;left:10%;animation:glow 1.7s infinite alternate}
+.hills,.pines{position:absolute;inset:auto 0 0;width:calc(100% + 240px);height:64px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Cpath fill='%235b4c9e' d='M0 47L57 18L83 33L140 6L216 49L240 47V64H0Z'/%3E%3C/svg%3E");animation:walk 16s linear infinite}
+.pines{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='64'%3E%3Cpath fill='%232e2857' d='M0 56H17L30 33H24L40 9L56 33H50L63 56H70L81 32L95 56H155L172 20L189 56H240V64H0Z'/%3E%3Cpath fill='%23ffda71' d='M111 44l3 4-3 4-3-4ZM207 29l3 4-3 4-3-4Z'/%3E%3C/svg%3E");animation-duration:6s}
+@keyframes walk{to{transform:translateX(-240px)}}
+.runner{width:75px;position:absolute;left:6%;bottom:0;cursor:pointer;animation:trot .44s infinite alternate ease-in-out}
+.runner svg{display:block;overflow:visible}
+@keyframes trot{from{transform:rotate(-4deg)}to{transform:translateY(-6px) rotate(4deg)}}
+#minitail{transform-origin:129px 157px;animation:wag .45s infinite alternate}
+#minieyes{transform-origin:100px 88px;animation:blink 3s infinite}
+#minihappy,#run:is(.love,.win) #minieyes{display:none}
+#run:is(.love,.win) #minihappy{display:block}
+#minihead{transform-origin:50% 60%;animation:beat .65s infinite alternate}
+#run.retry #minihead{animation:tilt 1.3s}
+#run:is(.win,.love) .runner svg{animation:hop .6s 2}
+.eq{position:absolute;bottom:9px;left:34%;right:6%;height:25px;display:flex;align-items:center;justify-content:space-between}
+.eq i{background:#ecdfff;width:2%;height:4px;border-radius:8px;animation:glow alternate infinite}
+.listening .eq i{height:100%;background:#8bffdf;animation-name:soundwave}
+@keyframes soundwave{from{transform:scaleY(.13)}to{transform:scaleY(1)}}
+#player:has(.listening) #play{animation:aura 1s infinite alternate}
+#answer label:focus-within{animation:ready .35s ease-out}
+@keyframes ready{50%{translate:0 -3px}}
+#message:not(:empty){animation:enterMsg .4s ease-out}
+@keyframes enterMsg{from{opacity:0;translate:0 8px}}
+@media(max-width:760px){#run{margin-inline:-12px}.passage{min-width:20px}.passage b{display:none}}
