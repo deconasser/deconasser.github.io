@@ -7,18 +7,58 @@
 <title>Phòng luyện Part 3 • Mochi Quest</title>
 <link rel="icon" href="mochi.svg">
 <link rel="stylesheet" href="part3.css?v=1">
+<link rel="stylesheet" href="reflex.css?v=1">
 </head>
 <body>
 <header class="top row">
  <a class="brand" href="index.html"><img src="mochi.svg" alt="">Mochi Quest</a>
- <nav aria-label="Chuyển mục"><a href="index.html">Listening</a><a class="current" href="part3.html" aria-current="page">Part 3 Lab</a><a href="game.html">Game</a></nav>
+ <nav aria-label="Chuyển mục"><a id="rxNav" href="part3.html">Phản xạ</a><a id="testNav" href="part3.html?type=all">Làm đề</a><a href="index.html">Listening</a><a href="game.html">Game</a></nav>
 </header>
 <main>
+<section id="reflex" hidden>
+ <div class="rx-head">
+  <div><small>MOCHI LAB　/　LISTENING PART 3</small><h1>Phản xạ nghe</h1></div>
+  <div id="rxStats"></div>
+ </div>
+ <div class="rx-grid">
+  <div class="rx-machine" id="rxMachine">
+   <div id="rxSky">
+    <div class="rx-info"><span id="rxRound"></span><span id="rxRate" aria-live="off">1×</span></div>
+    <div class="rx-clouds"></div><div id="rxFox"></div>
+    <div id="rxPulse"></div>
+   </div>
+   <div class="rx-tray">
+    <div class="rx-track"><span id="rxTime">0:00</span><div class="rx-line"><div id="rxProgress"></div></div><span id="rxLength"></span></div>
+    <div id="rxTask"></div>
+    <div class="rx-panel">
+     <button id="rxPause" aria-label="Tạm dừng" title="Tạm dừng" disabled>Ⅱ</button>
+     <button id="rxTap">▶ Bắt đầu</button>
+     <button id="rxExit" aria-label="Kết thúc buổi tập" title="Kết thúc buổi tập" disabled>■</button>
+    </div>
+    <div id="rxFeedback" role="status"></div>
+   </div>
+  </div>
+  <aside class="rx-aside">
+   <section id="rxSetup">
+    <h2>Chọn cách tập</h2>
+    <div id="rxModes"></div>
+    <div class="rx-label"><h3>Tốc độ nghe</h3><select id="rxCount" aria-label="Độ dài buổi tập"><option value="5">5 đoạn</option><option value="10">10 đoạn</option><option value="15">15 đoạn</option></select></div>
+    <div id="rxSpeeds"></div>
+    <div id="rxCustom" hidden><span>Giữ tốc độ</span><input type="range" min="1" max="2" step=".25" value="1.5" id="rxFixed" aria-label="Tốc độ cố định"><b id="rxValue">1.5×</b></div>
+    <p id="rxSpeedHelp"></p>
+   </section>
+   <section id="rxSession" hidden></section>
+  </aside>
+ </div>
+ <div id="rxBelow"></div>
+ <audio id="rxAudio" preload="none"></audio>
+</section>
+<div id="classic" hidden>
 <section id="home">
  <div class="hero">
   <div class="pitch">
    <div class="kicker"><span class="signal" aria-hidden="true"></span> MOCHI LISTENING LAB</div>
-   <h1>Phòng luyện <span>Part 3</span></h1>
+   <h1>Thư viện <span>Part 3</span></h1>
    <p>Nghe lần đầu, chọn đáp án rồi nghe lại để tìm chỗ đổi ý.</p>
    <div class="actions"><button id="quickMC" class="gold">Luyện trắc nghiệm <b>→</b></button><button id="quickMatch" class="ghost">Luyện kéo thả <b>→</b></button></div>
   </div>
@@ -71,6 +111,7 @@
  </div>
 </section>
 <noscript>Hãy bật JavaScript để mở phòng luyện.</noscript>
+</div>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
  <div class="line"><h2 id="modalTitle"></h2><button id="close" aria-label="Đóng">✕</button></div>
@@ -79,5 +120,16 @@
 <script src="data.js?v=sync1"></script>
 <script src="part3-data.js?v=1"></script>
 <script src="part3.js?v=1"></script>
+<script>
+{
+ const classicView=query.has("type")||!!linked;
+ document.getElementById(classicView?"classic":"reflex").hidden=false;
+ const chosenTab=document.getElementById(classicView?"testNav":"rxNav");
+ chosenTab.classList.add("current");
+ chosenTab.setAttribute("aria-current","page");
+}
+</script>
+<script src="reflex-data.js?v=1"></script>
+<script src="reflex.js?v=1"></script>
 </body>
 </html>
