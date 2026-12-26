@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mochi Quest • Reading</title><link rel="icon" type="image/svg+xml" href="./mochi.svg"><link rel="stylesheet" href="night.css?v=11"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="mochi.css?v=12">
+<link href="skills.css" rel="stylesheet"><link href="reading.css" rel="stylesheet"><header><b><span class="logo">▤</span> Mochi Quest</b><div class="skills"><a href="./index.html">♫ Listening</a><a href="./reading.html" aria-current="page">▤ Reading</a></div><nav><button id="library">☷ Chọn đề</button><button id="review">☆ Ôn lỗi</button><strong id="score"></strong></nav></header>
+<main class="reader"><section id="island">
+<div id="cloud">☁　　✧　　　☁</div><div id="scene"></div>
+<div class="intro"><small id="vol"></small><h1 id="name"></h1><button id="route"></button></div>
+<div id="fox" role="button" tabindex="0" aria-label="Vuốt ve Mochi" title="Vuốt ve Mochi"><svg viewBox="0 0 200 200"><g stroke="#61384b" stroke-width="5" stroke-linejoin="round">
+<g id="tail"><path fill="#eb733a" d="M127 170 Q186 186 184 114 Q166 138 125 137Z"/><path fill="#fff5db" d="M184 114Q166 135 154 134L168 145L155 152L178 151Q184 144 184 114"/>
+</g><ellipse cx="100" cy="147" rx="42" ry="34" fill="#e36a33"/><ellipse cx="100" cy="151" rx="26" ry="27" fill="#fff4db"/><path d="M72 163q-24 0-12 16h22l4-9M122 164q24-5 18 15h-22l-4-9" fill="#ff9b50"/>
+<path fill="#19b0a7" d="M53 120Q99 150 146 119L139 140L115 144L124 162L103 164L94 144L59 139Z"/>
+<g id="head"><path fill="#ff9749" d="M42 77Q27 7 43 13Q68 20 84 46Q102 42 118 46Q156 2 163 17Q169 36 157 78Q193 134 100 135Q7 132 42 77Z"/>
+<path fill="#ffcdc1" stroke="none" d="M47 63L43 28L71 51M132 51L156 28L153 64"/><path fill="#fff6df" stroke="none" d="M38 91Q66 76 100 105Q137 77 162 91Q178 130 100 132Q23 130 38 91"/>
+<path fill="none" stroke="#423659" stroke-width="10" d="M34 88C28 6 173 6 166 88"/>
+<rect x="20" y="70" width="23" height="44" rx="11" fill="#8a77ed"/><rect x="157" y="70" width="23" height="44" rx="11" fill="#8a77ed"/>
+<g fill="#3e3042" stroke="none"><g id="eyes"><ellipse cx="70" cy="88" rx="7" ry="11"/><ellipse cx="130" cy="88" rx="7" ry="11"/><circle cx="68" cy="84" r="3" fill="white"/><circle cx="128" cy="84" r="3" fill="white"/></g><path id="happy" d="M62 91q8-14 16 0M122 91q8-14 16 0" fill="none" stroke="#423047" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="100" rx="6" ry="4"/><path class="blush" stroke="#ffac9c" stroke-width="7" stroke-linecap="round" d="M55 104h9m72 0h9"/></g><g class="grin"><path d="M89 108Q100 111 111 108Q109 124 100 124Q91 124 89 108Z" fill="#61384b" stroke-width="2"/><path d="M94 118Q100 114 106 118Q100 127 94 118" fill="#ff9aaf" stroke="none"/></g><path class="mouth" d="M88 107q6 10 12 0q6 10 12 0" stroke-width="3" fill="none"/></g>
+<g class="paw" stroke-width="4"><path fill="#ff964a" d="M77 146Q69 140 62 128Q57 118 47 123Q36 131 46 142L62 159Q80 166 77 146Z"/><ellipse cx="53" cy="133" rx="10" ry="11" fill="#fff3d7" stroke="none"/><g fill="#ff9f98" stroke="none"><ellipse cx="54" cy="136" rx="5" ry="4"/><circle cx="47" cy="131" r="2"/><circle cx="52" cy="127" r="2"/><circle cx="58" cy="129" r="2"/></g></g>
+</g></svg></div><div id="trail"></div></section>
+<div class="readerNav"><div id="passages"></div><span id="clock">00:00</span><button id="timer">Bấm giờ</button></div>
+<div id="layout"><article><div class="line"><small id="stage"></small><button id="zoom">⤢ Phóng to</button></div>
+<div id="book" class="paper" tabindex="0"></div><div id="pages"></div></article>
+<aside><div class="line"><strong id="q"></strong><small id="type"></small><button id="expand">⤢ Xem đề</button></div>
+<div id="task" class="paper" tabindex="0"></div>
+<div id="where"></div><div id="notice"></div><form id="answer"></form><div id="message" aria-live="polite"></div>
+<div class="line actions"><button id="prev">←</button><button id="check" class="primary">Kiểm tra</button><button id="next">→</button></div>
+</aside></div><div id="player" hidden><audio id="sound"></audio></div></main>
+<dialog><div class="line"><h2></h2><button id="close">✕</button></div><div id="body"></div></dialog>
+<script src="reading-data.js"></script><script src="reading.js"></script><script src="night.js?v=11"></script><script src="grove.js?v=11"></script><script src=faces.js></script><script src="rewards.js"></script></html>

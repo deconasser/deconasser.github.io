@@ -128,6 +128,7 @@ function check(){
  $('message').className=ok?'good':'';$('message').textContent=ok?(already?'Chính xác!':'Chính xác! +'+round.a.length+' ★'):'Đáp án đúng là '+round.a.join(' · ')+'. Đã lưu vào Ôn lỗi.';
  if(round.reason)$('message').textContent+=' '+round.reason;
  $('check').textContent='Tiếp tục →';fields.forEach(f=>f.disabled=true);
+ dispatchEvent(new CustomEvent('mochiResult',{detail:{ok}}));
  petMood(ok?'win':'retry');if(ok){if(!lowMotion.matches)celebrate();}else $('message').append(' ',btn('Làm lại',()=>go(ti,qi)));
 }
 function advance(){sound.pause();

@@ -1,0 +1,46 @@
+.skills{display:flex;gap:3px;padding:4px;background:#f1eefc;border-radius:18px;font-weight:700}
+.skills a{padding:7px 17px;color:#605783;text-decoration:none;border-radius:14px;font-size:14px}
+.skills a[aria-current]{color:white;background:#6851cd;box-shadow:0 2px 5px #44398022}
+.skills a:last-child[aria-current]{background:#147d77}
+@media(max-width:960px){header{flex-wrap:wrap;gap:6px}.skills{order:3;width:100%}.skills a{flex:1;text-align:center}header nav{gap:4px}header nav button{padding-inline:7px}}
+.skills a,header nav button,#score{white-space:nowrap}
+#wallet{display:inline-flex;align-items:center;gap:5px;background:#fff1ce;color:#88500d}
+#wallet span{display:grid;place-items:center;color:#fff6c7;background:#efa323;border-radius:50%;line-height:1;width:20px;height:20px;border:2px solid #ffc951;box-shadow:0 2px #c47b1c}
+.questCard,.dictAudio{padding:18px;border-radius:20px;background:linear-gradient(120deg,#382e69,#7658b2);color:white;margin:12px 0}
+.questCard p{margin:12px 0 2px}.questCard progress{width:100%;accent-color:#ffcc54;height:14px;margin:0 0 4px}
+.questCard div:last-child{font-size:14px;color:#fff2c4}
+.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(152px,1fr));gap:12px}
+.catalog>div{border:1px solid #ede9fa;padding:8px;display:grid;text-align:center;gap:7px;border-radius:17px}
+.swatch{height:72px;color:white;display:flex;align-items:center;justify-content:center;font-size:34px;border-radius:12px;position:relative;overflow:hidden}
+.swatch:before,.swatch:after{content:"";position:absolute;inset:0;background:#20183966;clip-path:polygon(0 100%,0 80%,24% 53%,55% 100%,79% 63%,100% 96%,100% 100%)}
+.swatch:after{transform:scaleX(-1) translateY(10px)}
+.swatch span{position:absolute;top:9px;left:9%;font-size:13px;width:82%;color:#ffdf9a;letter-spacing:6px}
+html[data-look=sakura]{--sky:#723970;--sun:#ee9c97;--mist:#fff1f3;--tone:#b43f72}
+html[data-look=aurora]{--sky:#163967;--sun:#36bba7;--mist:#e9fcf8;--tone:#117d78}
+html[data-look=dawn]{--sky:#823d68;--sun:#f4aa53;--mist:#fff5eb;--tone:#b45334}
+html[data-look=berry]{--sky:#283267;--sun:#788bff;--mist:#f0f4ff;--tone:#435cc6}
+html[data-look]:not([data-look=moon]) body{background:var(--mist)}
+html[data-look]:not([data-look=moon]) #island{background:linear-gradient(120deg,var(--sky),var(--sun))}
+html[data-look]:not([data-look=moon]) #scene{filter:none!important}
+html[data-look]:not([data-look=moon]) #scene:before{background:linear-gradient(90deg,var(--sky),var(--tone))}
+html[data-look]:not([data-look=moon]) #scene:after{background:color-mix(in srgb,var(--sky),#251933 46%)}
+html[data-look]:not([data-look=moon]) :is(#check,.skills a[aria-current],#passages .on){background:var(--tone);box-shadow:0 3px var(--sky)}
+.dictAudio input{width:100%;margin:16px auto;accent-color:#ffcf64}
+.dictControls,.dictCheck{display:flex;flex-wrap:wrap;gap:6px}
+.dictControls button{padding:7px 10px;font-size:14px;color:#45358a;background:white;flex:auto}
+.dictControls button.on{background:#ffdc83;color:#442758}
+.dict textarea{width:100%;min-height:145px;resize:vertical;padding:16px;border:2px solid #e8e5f7;border-radius:14px;color:inherit;font:inherit;line-height:1.65;margin-bottom:10px}
+.dict textarea:focus{outline:2px solid #907ce3}
+.dictCheck button{flex:1}.dictCheck .primary{flex:2}
+.dict .diff,.dict details p{line-height:1.85;overflow-wrap:anywhere}.diff span{color:#117464}.diff del{background:#ffe7ef;color:#9c1845}.diff ins{background:#ffebc1;color:#904506;text-decoration:none}
+.dict details{margin:18px 0}.dict output{font:14px monospace}
+@media(max-width:1100px){header nav{gap:5px}header nav button,#score{padding:8px}.skills a{padding-inline:10px}}
+@media(max-width:760px){header nav{flex-wrap:wrap;justify-content:center}header b{display:none}header{justify-content:center}header nav button,#score{font-size:12px;padding:7px 6px}#wallet span{width:15px;height:15px}.catalog{grid-template-columns:repeat(2,1fr)}.catalog button{padding-inline:5px}.dictControls button{font-size:12px}.questCard{font-size:14px}}
+@media(max-width:370px){header nav{gap:3px}header nav button,#score{font-size:11px;padding:7px 4px}}
+
+.catalog button:disabled{opacity:1;background:#f1effa;color:#756d8e}
+.catalog button:disabled.on{background:#6550bf;color:white}
+#message button{margin-top:6px}
+.dict p{font-size:15px}
+@media(max-width:760px){.reader #trail{padding-inline:14px}.reader #passages{scroll-margin-top:8px}}
+@media(prefers-reduced-motion:reduce){.skills *,#wallet,.catalog *{transition:none}}
