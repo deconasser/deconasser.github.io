@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f5ff">
+<title>Phòng luyện Part 3 • Mochi Quest</title>
+<link rel="icon" href="mochi.svg">
+<link rel="stylesheet" href="part3.css?v=1">
+</head>
+<body>
+<header class="top row">
+ <a class="brand" href="index.html"><img src="mochi.svg" alt="">Mochi Quest</a>
+ <nav aria-label="Chuyển mục"><a href="index.html">Listening</a><a class="current" href="part3.html" aria-current="page">Part 3 Lab</a><a href="game.html">Game</a></nav>
+</header>
+<main>
+<section id="home">
+ <div class="hero">
+  <div class="pitch">
+   <div class="kicker"><span class="signal" aria-hidden="true"></span> MOCHI LISTENING LAB</div>
+   <h1>Phòng luyện <span>Part 3</span></h1>
+   <p>Nghe lần đầu, chọn đáp án rồi nghe lại để tìm chỗ đổi ý.</p>
+   <div class="actions"><button id="quickMC" class="gold">Luyện trắc nghiệm <b>→</b></button><button id="quickMatch" class="ghost">Luyện kéo thả <b>→</b></button></div>
+  </div>
+  <div class="booth" aria-hidden="true">
+   <div class="disc"></div><div class="wave" id="wave"></div>
+   <svg class="studio" viewBox="0 0 400 238" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <defs><linearGradient id="front" x2="0" y2="1"><stop stop-color="#ad8bff"/><stop offset="1" stop-color="#7952ce"/></linearGradient>
+    <path id="spark" d="M0-11Q1-1 8 0Q1 1 0 11Q-2 1-8 0Q-1-1 0-11" fill="#ffe395"/></defs>
+    <g class="stars"><use href="#spark" x="41" y="80"/><use href="#spark" x="309" y="32"/><use href="#spark" x="333" y="166"/><use href="#spark" x="89" y="163"/><use href="#spark" x="145" y="26"/></g>
+    <path d="M137 211Q137 130 202 128T267 214" fill="#ff9851" stroke="#50325c" stroke-width="6"/>
+    <path d="M145 160Q193 193 256 160L253 179Q214 202 149 177Z" fill="#49e0c7" stroke="#50325c" stroke-width="5"/>
+    <g class="pet"><image href="mochi.svg" x="97" y="6" width="209" height="177"/></g>
+    <g stroke="#39245e" stroke-width="5">
+     <path d="M293 193l32-50 38 61" stroke="#382753" stroke-width="11"/><path d="M293 193l32-50 38 61" stroke="#c7afff" stroke-width="4"/>
+     <g transform="rotate(29 301 127)"><rect x="284" y="92" width="35" height="65" rx="17" fill="#534391"/><rect x="287" y="98" width="29" height="44" rx="14" fill="#ccbaff"/><path d="M286 115h30m-30 10h30" stroke="#8972d0" stroke-width="4"/><path d="M277 129v5a24 24 0 0 0 48 0v-5" stroke="#ffda77"/></g>
+     <path d="M54 212l23-28h240l33 28v33H54Z" fill="#5a3b9e"/>
+     <path d="M54 212l23-28h240l33 28Z" fill="url(#front)"/>
+     <path d="M80 225h148m36 0h49" stroke="#39245e" stroke-width="10"/><path d="M80 225h100" stroke="#5df4d1"/><path d="M264 225h25" stroke="#ffbe5e"/>
+     <path d="M103 195h33m79 6h58" stroke="#493673" stroke-width="6"/><path d="M126 191l-2 8m116-2l3 9" stroke="#fff3c5" stroke-width="8"/>
+     <path d="M140 182q2-16 22-13t18 18q-2 11-20 10t-20-15ZM238 183q0-16 19-16t19 14q0 13-19 13t-19-11Z" fill="#ffac66"/>
+    </g>
+    <circle class="rec" cx="296" cy="197" r="5" fill="#ff829a"/><circle cx="196" cy="196" r="5" fill="#65ffe5"/>
+   </svg>
+  </div>
+ </div>
+ <div id="stats" class="stats"></div>
+ <div class="library">
+  <div class="line"><h2>Chọn bài luyện</h2><span id="total"></span></div>
+  <div class="tools row"><div class="tabs" id="tabs"></div>
+   <div class="filters"><select id="volume" aria-label="Tập đề"><option value="0">Tất cả Vol</option></select><select id="test" aria-label="Đề"><option value="0">Tất cả đề</option></select></div>
+  </div>
+  <div id="list"></div>
+ </div>
+</section>
+<section id="work" hidden>
+ <div class="row worktop"><button id="back" class="subtle">← Phòng luyện</button><button id="sheet">Xem đề gốc ↗</button></div>
+ <div id="lesson"></div>
+ <section id="report" hidden></section>
+ <section id="questions"></section>
+ <div class="transport" id="player">
+  <audio id="audio" preload="metadata"></audio>
+  <div id="jump" hidden></div>
+  <div class="audioRow">
+   <button id="play" aria-label="Phát đoạn nghe" class="primary play">▶</button>
+   <div class="scrub"><div class="line"><strong id="clipName"></strong><span id="clock"></span></div><input type="range" id="seek" step="0.05" value="0" min="0" max="1" aria-label="Vị trí phát"></div>
+   <div class="minis"><button id="rewind" title="Lùi 5 giây">↶ 5s</button><button id="rate">1×</button><button id="loop" aria-pressed="false">↻ Lặp</button></div>
+   <button class="primary" id="submit">Chốt đáp án →</button>
+  </div>
+  <div id="notice" role="status"></div>
+ </div>
+</section>
+<noscript>Hãy bật JavaScript để mở phòng luyện.</noscript>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <div class="line"><h2 id="modalTitle"></h2><button id="close" aria-label="Đóng">✕</button></div>
+ <div id="content"></div>
+</dialog>
+<script src="data.js?v=sync1"></script>
+<script src="part3-data.js?v=1"></script>
+<script src="part3.js?v=1"></script>
+</body>
+</html>

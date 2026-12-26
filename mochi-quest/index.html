@@ -21,4 +21,20 @@
 <div class="line actions"><button id="prev">←</button><button id="check" class="primary">Kiểm tra</button><button id="next">→</button></div>
 <details><summary>Đoạn nghe &amp; lời thoại</summary><p id="status"></p><div class="line"><button id="left">Đặt đầu</button><button id="right">Đặt cuối</button><button id="reset">Đặt lại</button></div><p id="script"></p></details></aside></div></main>
 <dialog><div class="line"><h2></h2><button id="close">✕</button></div><div id="body"></div></dialog>
-<script src="data.js?v=sync1"></script><script src="game.js?v=18"></script><script src="night.js?v=11"></script><script src="grove.js?v=11"></script><script src=faces.js></script><script src="rewards.js?v=3"></script><script src="dictation.js?v=2"></script><script src="lexicon.js?v=official1"></script><script src="word-sources.js?v=1"></script><script src="upgrade.js?v=official1"></script><link rel="stylesheet" href="closet.css"><script src="closet.js?v=2"></script></html>
+<script src="data.js?v=sync1"></script><script src="game.js?v=18"></script><script src="night.js?v=11"></script><script src="grove.js?v=11"></script><script src=faces.js></script><script src="rewards.js?v=3"></script><script src="dictation.js?v=2"></script><script src="lexicon.js?v=official1"></script><script src="word-sources.js?v=1"></script><script src="upgrade.js?v=official1"></script><style>
+.journey #part3Link{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(110deg,#302457,#5934ab);font-weight:750;font-size:14px;color:white;text-decoration:none;border-radius:14px;box-shadow:0 3px #21154b;padding:8px 15px}
+#part3Link svg{color:#6ff2d4}
+#part3Link:hover{filter:brightness(1.15)}
+@media(max-width:840px){.journey #part3Link{padding:8px;font-size:12px}}
+@media(max-width:600px){main:not(.reader) .journey #upgrade{grid-column:auto}main .journey #part3Link{padding:8px 4px}}
+@media(max-width:365px){main:not(.reader) .journey #upgrade{font-size:11px}}
+</style>
+<script>
+(()=>{
+ const entry=document.createElement('a');
+ entry.id='part3Link';entry.href='./part3.html';entry.title='Luyện trắc nghiệm và kéo thả Listening Part 3';
+ entry.innerHTML='<svg width="19" height="19" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 8v4M6 5v10M10 2v16M14 6v8M18 8v4"/></svg> Part 3 Lab';
+ document.getElementById('upgrade').after(entry);
+})();
+</script>
+<link rel="stylesheet" href="closet.css"><script src="closet.js?v=2"></script></html>
