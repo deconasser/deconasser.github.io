@@ -1,0 +1,22 @@
+dialog.closet{width:min(910px,96vw);max-width:96vw;max-height:94dvh;padding:22px;margin:auto;border:0;border-radius:26px;background:#faf9ff;color:#322556;font:15px/1.4 "Segoe UI",sans-serif;box-shadow:0 20px 100px #26154355}
+.closet::backdrop{background:#1e163db5}
+.closet button{border:0;border-radius:13px;padding:9px 12px;cursor:pointer;background:#eeeafd;color:#584798;font:bold 14px "Segoe UI",sans-serif;box-shadow:none;min-width:0}
+.closetTop,.closetTabs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.closetTop{margin-bottom:16px}.closetTop strong{font-size:23px;margin-right:auto}.closetTop b{color:#935719;background:#ffefbc;border-radius:22px;padding:7px 14px}
+.dressing{display:grid;grid-template-columns:32% 1fr;gap:18px}
+.mirror{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:radial-gradient(ellipse at 50% 37%,#ab91ed,#6846b2 55%,#382868);border-radius:22px;color:white;overflow:hidden;padding:18px;text-align:center}
+.mirror:before{content:'✦　　　 ⋆　　 ✧';position:absolute;top:7%;color:#ffeab1;font-size:22px}
+.mirror strong{font-size:20px}.mirror small{color:#f9efff;text-transform:none;font-size:13px;letter-spacing:0}
+.dressFox svg{display:block;width:100%;height:auto}.dressFox .foxhappy,.dressFox .grin,.dressFox .paw{display:none}
+.mirror .dressFox{width:100%;filter:drop-shadow(0 9px 0 #30215333);animation:tryOn .32s ease-out}
+@keyframes tryOn{from{transform:translateY(8px) scale(.91)}70%{transform:translateY(-4px)}}
+.closet .buy{background:#ffda7c;color:#462858;padding:13px;width:100%;box-shadow:0 4px #d99148}.closet .buy:disabled{color:white;background:#ffffff24;box-shadow:none;opacity:1;cursor:default}
+.closetTabs{margin:0 0 12px}.closetTabs .picked{background:#704fcb;color:white}
+.rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;overflow-y:auto;max-height:min(430px,56vh);padding:2px 5px 4px 1px;align-content:start;overscroll-behavior:contain}
+.closet .hanger{display:flex;align-items:center;flex-direction:column;gap:4px;background:white;border:2px solid #ece8f9;border-radius:18px;color:#39305b;padding:9px 2px}
+.hanger .dressFox{width:min(95%,98px)}.hanger span{color:#966027;background:#fff3d7;font-size:12px;padding:3px 9px;border-radius:22px}
+.closet .hanger.picked,.closet .hanger:hover{border-color:#825ce4;background:#f0eaff}
+.sky .dressFox{position:absolute;width:150px;right:14%;bottom:4px;cursor:pointer}.sky .dressFox svg{animation:bob 4s infinite ease-in-out}
+@media(max-width:720px){dialog.closet{padding:12px}.closetTop strong{font-size:17px}.closetTop b{font-size:12px}.dressing{display:block}.mirror{display:grid;grid-template-columns:36% 1fr;gap:5px;padding:8px;margin-bottom:10px}.mirror .dressFox{grid-row:1/4}.mirror:before{display:none}.mirror strong{font-size:16px}.mirror small{font-size:11px}.closet button{font-size:12px;padding:7px}.closetTabs{gap:4px}.rack{max-height:40dvh;gap:4px}.closet .hanger{font-size:11px}.hanger span{font-size:10px}.sky .dressFox{right:1%;width:68px;bottom:38%}}
+@media(prefers-reduced-motion:reduce){.dressFox,.sky .dressFox svg{animation:none!important}}
+

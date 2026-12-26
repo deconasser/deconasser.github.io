@@ -78,21 +78,8 @@ function paint(){
  $('island').style.setProperty('--region',colors[test.v-1])
  $('island').dataset.region=lands[test.v-1]
  bar.style.setProperty('--region',colors[test.v-1])
- const s=load()
- document.querySelectorAll('#fox svg,.runner svg').forEach(svg=>{
- svg.querySelector('[fill="#19b0a7"],.cloth')?.classList.add('cloth')
- svg.querySelector('.cloth')?.setAttribute('fill',s.scarf||'#19b0a7')
- svg.querySelector('.jersey')?.remove()
- if(s.shirt)svg.querySelector('.cloth')?.insertAdjacentHTML('beforebegin','<path class="jersey" stroke="#61384b" stroke-width="4" d="M65 126 Q46 136 55 159 L68 157 L70 170 Q100 179 130 170 L132 157 L145 159 Q154 136 135 126Z"/>')
- svg.querySelector('.jersey')?.setAttribute('fill',s.shirt)
- svg.querySelector('.hat')?.remove()
- if(s.hat){
- const hat=document.createElementNS('http://www.w3.org/2000/svg','text')
- hat.setAttribute('class','hat');hat.setAttribute('x','100');hat.setAttribute('y','54');hat.setAttribute('text-anchor','middle');hat.setAttribute('stroke','none');hat.style.fontSize='47px';hat.textContent=s.hat
- ;(svg.querySelector('#head,#minihead')||svg).append(hat)
- }
- })
 }
+addEventListener('mochiDressed',()=>render(load()))
 new MutationObserver(paint).observe($('vol'),{childList:true})
 addEventListener('storage',paint)
 paint()
@@ -116,12 +103,10 @@ function petView(){
  const preview=$('fox').querySelector('svg').cloneNode(true)
  preview.querySelectorAll('[id]').forEach(x=>{if(['happy','paw'].includes(x.id))x.style.display='none';x.removeAttribute('id')})
  preview.style.cssText='float:right;width:94px;height:94px'
- card.prepend(preview);$('body').append(card)
+ card.append(btn('✦ Phòng thay đồ',()=>{modal.close();window.mochiCloset()}));card.prepend(preview);$('body').append(card)
  for(const [slot,title,items]of [
  ['food','Cho ăn ngay',[['🍎 Táo',3,1],['🍙 Cơm nắm',8,3],['🍰 Bánh',12,5]]],
- ['shirt','Áo len',[['🌊 Biển xanh',20,'#409bd1'],['🍓 Dâu tây',25,'#ee4965'],['🍀 Cỏ non',25,'#55c68a']]],
- ['scarf','Khăn choàng',[['🩷 Hoa đào',15,'#ff6998'],['💛 Mật ong',15,'#ffca48'],['💜 Lavender',20,'#9870ed']]],
- ['hat','Phụ kiện',[['🌷 Hoa',10,'🌷'],['🎀 Nơ',20,'🎀'],['👑 Vương miện',50,'👑']]]]){
+ ]){
  $('body').append(title)
  const g=grid()
  for(const [label,cost,value]of items){
