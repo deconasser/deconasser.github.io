@@ -1,0 +1,24 @@
+:root{--navy:#332f59;--ink:#29283f;--soft:#595873;--line:#e8e5f0;--sans:"Segoe UI",Arial,sans-serif;--serif:Georgia,serif}
+body{background:#fdfcfa}.topbar{background:#fdfcfaf2;backdrop-filter:blur(15px)}.brand:before{content:"";display:inline-block;width:12px;height:12px;background:linear-gradient(135deg,#6946d9,#f88363);border-radius:50%;margin-right:10px}
+.nav a.active,.about-copy a,.about-copy .center-link strong,.about-copy .mentor-link{color:#6646ac}
+main h2{border:0;padding-bottom:0;letter-spacing:-1px;color:#282342}main h2:after{display:none}
+.sidebar{font-family:var(--sans);padding-top:0}
+.sidebar .profile-badge{display:none!important}.sidebar .profile-visual{margin:6px auto 22px;width:215px;max-width:100%}
+.sidebar .portrait{width:100%;height:auto;aspect-ratio:1/1.06;border-radius:48% 48% 18px 18px;border:0;box-shadow:7px 8px #e6def8}
+.sidebar h1{margin-top:28px;font:600 28px/1.25 Georgia,serif;color:#2d2847}
+.role-line{font-size:14px;color:#615e73}.status-line{font-size:12px;font-weight:600;color:#226858;margin:10px auto 0}.status-line:before{content:"";display:inline-block;background:#3aa389;border-radius:50%;height:7px;width:7px;margin-right:6px}
+.sidebar .profile-quote{margin:22px auto}.sidebar .profile-links{margin-top:18px;gap:10px}.sidebar .profile-links a{width:44px;height:44px;background:white;box-shadow:none;border-color:#e4e0ef}.sidebar .profile-links svg{width:21px;height:21px}
+.sidebar .profile-cta{background:#39315c;color:#fff;border-radius:12px;max-width:218px}
+.about-copy{line-height:1.72;color:#403f52}.about-copy strong{color:#322b55}
+.pulse-demo{position:relative;isolation:isolate;overflow:hidden;margin:26px 0 4px;height:208px;border-radius:22px;color:#372a5a;background:radial-gradient(ellipse at 12% 55%,#d9d3ff,transparent 52%),linear-gradient(110deg,#edf0ff,#fbecf3 64%,#ffead9);font-family:var(--sans);container-type:inline-size}
+.pulse-demo canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.pulse-demo strong,.pulse-demo span{position:absolute;left:35%;line-height:1.2}
+.pulse-demo strong{top:25px;font:normal 25px Georgia,serif;letter-spacing:-.7px}
+.pulse-demo span{bottom:17px;color:#71567b;font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:600}
+.pulse-demo button{position:absolute;right:16px;top:17px;background:#ffffffa8;color:#50316e;border:0;border-radius:50%;width:34px;height:34px;cursor:pointer;font:600 13px system-ui}
+.pulse-demo button:hover{background:white}
+@container(max-width:520px){.pulse-demo strong,.pulse-demo span{left:44%}.pulse-demo strong{top:21px;max-width:38%;font-size:18px}.pulse-demo span{bottom:18px;font-size:9px;letter-spacing:.5px}.pulse-demo button{right:6px;top:8px;width:29px;height:29px}}
+main .about-copy p{font:400 16px/1.72 var(--sans);color:#413d52}main .about-copy p strong{font-weight:600}
+.sidebar .portrait{position:relative;box-sizing:border-box;padding:4px;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(115deg,#ed8660,#ffe4bb,#805ae9,#fc92a9,#ed8660) border-box;background-size:100%,300% 100%;animation:rim 9s ease-in-out infinite alternate;box-shadow:0 10px 26px #4e39851c}
+@keyframes rim{to{background-position:0 0,100% 0}}
+@media(prefers-reduced-motion:reduce){.sidebar .portrait{animation:none}}
