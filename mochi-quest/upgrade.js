@@ -50,7 +50,7 @@ function draw(){
  const filter=node('select','deckFilter')
  filter.setAttribute('aria-label','Bộ thẻ')
  const state=saved(),due=lexicon.filter(x=>state[x.w]?.due<=Date.now()).length
- for(const [v,t]of [['all','Tất cả · '+lexicon.length],...['B2','C1','C2'].map(l=>[l,l+' · '+lexicon.filter(x=>x.level===l).length]),['due','Đến hạn · '+due]])filter.add(new Option(t,v))
+ for(const [v,t]of [['all','C1 + C2 · '+lexicon.length],...['C1','C2'].map(l=>[l,l+' · '+lexicon.filter(x=>x.level===l).length]),['due','Đến hạn · '+due]])filter.add(new Option(t,v))
  filter.value=choice;filter.onchange=()=>start(filter.value)
  tools.append(filter,btn('↻ Xáo lại',()=>start(choice)))
  panel.append(tools)

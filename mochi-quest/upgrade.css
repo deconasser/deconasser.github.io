@@ -5,7 +5,6 @@
 .deckMeter{margin:10px 0;color:#695b86;font-size:13px;white-space:nowrap}
 .deckMeter progress{flex:1;width:50%;height:9px;accent-color:var(--accent)}
 .pictureCard{width:100%;padding:18px 10px;background:linear-gradient(160deg,#edeaff,#faf4ff);border:1px solid #ded7fb;border-radius:24px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-.pictureCard[data-level=B2]{background:linear-gradient(155deg,#d8f3ee,#f3f9ff);border-color:#bde5dd}
 .pictureCard[data-level=C2]{background:linear-gradient(155deg,#ffe4d5,#fff4eb);border-color:#ffdcbe}
 .pictureCard:hover{transform:none}
 .deckTag{font-size:13px;color:#5c4b75}
