@@ -64,19 +64,24 @@ function show(id){
  document.body.classList.toggle('playing',id==='match');
  window.scrollTo(0,0);
 }
+const collection=$('collection');
+wordCatalog.select(collection,wordCatalog.initial);
 function deck(pool){
+ const items=wordCatalog.groups[collection.value];
  if(pool==='miss'){
   const missing=state().miss;
-  return lexicon.filter(x=>missing.includes(x.w));
+  return items.filter(x=>missing.includes(x.w));
  }
- return pool==='all'?lexicon.slice():lexicon.filter(x=>x.level===pool);
+ return pool==='all'?items.slice():items.filter(x=>x.level===pool);
 }
 function recordKey(mode){
- return [mode,$('pool').value,$('difficulty').value,+(mode==='air'?$('recall'):$('reverse')).checked].join('.');
+ return [mode,$('pool').value,$('difficulty').value,+(mode==='air'?$('recall'):$('reverse')).checked].join('.')+(collection.value==='all'?'':'.'+collection.value);
 }
 function prefs(){
  const s=state(),n=deck($('pool').value).length;
- const small=$('pool').value==='miss'&&n<12;
+ const small=n<12;
+ const level=$('pool').value;
+ document.querySelector('.lesson a').href='index.html?deck='+collection.value+(['C1','C2'].includes(level)?'&level='+level:'')+'#upgrade';
  $('fly').firstChild.textContent=small?'Cất cánh · '+n+' từ ':'Cất cánh ';
  $('duel').firstChild.textContent=small?'Vào đấu trường · '+Math.min(8,n)+' từ ':'Vào đấu trường ';
  $('count').textContent=n+' từ trong bộ';
@@ -90,6 +95,9 @@ function wordList(host,items){
  for(const {x,ok} of items){
   const row=document.createElement('div'),name=document.createElement('b'),desc=document.createElement('span'),example=document.createElement('i');
   row.className=ok?'correct':'missed';name.textContent=(ok?'✓ ':'↻ ')+x.w+' · '+x.level;
+  const link=document.createElement('a');
+  link.href='index.html?deck='+collection.value+'&word='+encodeURIComponent(x.w)+'#upgrade';
+  link.textContent=name.textContent+' ↗';link.title='Mở thẻ từ '+x.w;name.replaceChildren(link);
   desc.textContent=meaning(x);example.textContent=x.meanings[0][1];row.append(name,desc,example);host.append(row);
  }
 }
@@ -101,13 +109,14 @@ function lobby(){
   const n=deck(k).length,opt=new Option(name+' · '+n,k);
   opt.disabled=!n;$('pool').add(opt);
  }
- $('pool').value=last&&(last!=='miss'||miss.length)?last:'all';
+ $('pool').value=last&&deck(last).length?last:'all';
  $('mistakes').hidden=!miss.length;
  $('mistakes').querySelector('summary').textContent='Cần ôn · '+miss.length+' từ đã sai hoặc dùng gợi ý';
  wordList($('mistakes').querySelector('.words'),miss.map(x=>({x,ok:false})));
  prefs();
 }
 for(const name of ['pool','difficulty','reverse','recall'])$(name).onchange=prefs;
+collection.onchange=lobby;
 lobby();
 
 

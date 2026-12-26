@@ -20,6 +20,7 @@ if(query.has('studyWord')){
  if([k,p,n].every(Number.isInteger))source(k,p,n)
 }
 const root=$('body')
+let collection=wordCatalog.initial
 let stack=[],index=0,choice='all',opened=false,previous=''
 function node(tag,cls,txt){
  const el=document.createElement(tag);el.className=cls
@@ -34,11 +35,13 @@ function shuffle(items){
  if(a.length>1&&a[0].w===previous)[a[0],a[1]]=[a[1],a[0]]
  return a
 }
-function start(group='all'){
+function start(group='all',focus=''){
  choice=group
  const state=saved()
- const items=lexicon.filter(x=>group==='all'||group===x.level||group==='due'&&state[x.w]?.due<=Date.now())
+ const items=wordCatalog.groups[collection].filter(x=>group==='all'||group===x.level||group==='due'&&state[x.w]?.due<=Date.now())
  stack=shuffle(items);index=0
+ const first=stack.findIndex(x=>x.w===focus)
+ if(first>0)[stack[0],stack[first]]=[stack[first],stack[0]]
  draw()
 }
 function draw(){
@@ -49,13 +52,23 @@ function draw(){
  const tools=node('div','deckTools')
  const filter=node('select','deckFilter')
  filter.setAttribute('aria-label','Bộ thẻ')
- const state=saved(),due=lexicon.filter(x=>state[x.w]?.due<=Date.now()).length
- for(const [v,t]of [['all','C1 + C2 · '+lexicon.length],...['C1','C2'].map(l=>[l,l+' · '+lexicon.filter(x=>x.level===l).length]),['due','Đến hạn · '+due]])filter.add(new Option(t,v))
+ const set=wordCatalog.groups[collection]
+ const state=saved(),due=set.filter(x=>state[x.w]?.due<=Date.now()).length
+ for(const [v,t]of [['all','C1 + C2 · '+set.length],...['C1','C2'].map(l=>[l,l+' · '+set.filter(x=>x.level===l).length]),['due','Đến hạn · '+due]])filter.add(new Option(t,v))
  filter.value=choice;filter.onchange=()=>start(filter.value)
- tools.append(filter,btn('↻ Xáo lại',()=>start(choice)))
+ const scope=node('select','deckSource')
+ scope.setAttribute('aria-label','Nguồn từ')
+ wordCatalog.select(scope,collection)
+ scope.onchange=()=>{collection=scope.value;start(choice)}
+ tools.classList.add('deckPicker')
+ tools.append(scope,filter,btn('↻ Xáo lại',()=>start(choice)))
  panel.append(tools)
+ if(collection==='all'&&choice==='all'&&index===0){
+  const offer=btn('✦  Học '+wordCatalog.groups.new.length+' từ mới trong đề mẫu  →',()=>{collection='new';start()},'deckNew')
+  panel.append(offer)
+ }
  if(index>=stack.length){
-  panel.append(node('h3','deckEnd',index?'Đã học hết lượt này!':'Chưa có từ đến hạn.'),btn('Xáo tất cả',()=>start(),'primary'))
+  panel.append(node('h3','deckEnd',index?'Đã học hết lượt này!':choice==='due'?'Chưa có từ đến hạn.':'Không có từ ở cấp độ này.'),btn('Xáo tất cả',()=>start(),'primary'))
   return
  }
  const x=stack[index];previous=x.w
@@ -106,28 +119,49 @@ function draw(){
   const days=[1,3,7,14,30][state[x.w]?.step||0]
   actions.replaceChildren(btn('Chưa nhớ · 10 phút',()=>rate(false)),btn('Đã nhớ · '+days+' ngày',()=>rate(true),'primary'))
   const context=node('details','deckContext')
-  context.append(node('summary','','Xem trong bài gốc · '+x.sources.length+' phần'))
-  const options=node('select','');options.setAttribute('aria-label','Vị trí trong đề')
+  const options=node('select','')
+  options.setAttribute('aria-label','Vị trí trong đề')
   const quote=node('p','quote')
-  const src=x.sources.slice().sort((a,b)=>Number(b[0]===mode)-Number(a[0]===mode))
-  src.forEach(([m,k,i,j,s,f,v,t],z)=>options.add(new Option((m==='R'?'Reading':'Listening')+' · Vol '+v+' · Đề '+t+' · '+(m==='R'?'Passage '+i:'Câu '+j),z)))
+  const local=x.sources.slice().sort((a,b)=>Number(b[0]===mode)-Number(a[0]===mode))
+  const external=wordCatalog.order(x.official,collection,mode)
+  const src=['all','original'].includes(collection)?[...local,...external]:[...external,...local]
+  context.append(node('summary','',src.length===1?'Xem trong bài gốc':'Xem trong bài gốc · '+src.length+' vị trí'))
+  src.forEach((place,z)=>{
+   if(!Array.isArray(place))options.add(new Option(place.label,z))
+   else{
+    const [m,k,i,j,s,f,v,t]=place
+    options.add(new Option((m==='R'?'Reading':'Listening')+' · Vol '+v+' · Đề '+t+' · '+(m==='R'?'Passage '+i:'Câu '+j),z))
+   }
+  })
+  const externalLink=node('a','officialLink')
+  externalLink.rel='noopener noreferrer';externalLink.target='_blank'
   const goTo=btn('Mở bài gốc',()=>{
    const [m,k,i,j]=src[+options.value]
    if(m===mode)source(k,i,j)
    else location.href=(m==='R'?'reading':'index')+'.html?studyWord='+[k,i,j].join('-')
   })
   function example(){
-   const [,,,,text,form]=src[+options.value]
-   const a=text.search(new RegExp('\\b'+form+'\\b'))
+   const place=src[+options.value]
+   externalLink.hidden=Array.isArray(place)
+   goTo.hidden=!externalLink.hidden
+   if(!Array.isArray(place)){
+    quote.replaceChildren(node('b','',place.label),node('br'),'Dạng trong bài ',node('mark','',place.form))
+    if(place.detail)quote.append(node('br'),place.detail)
+    externalLink.href=place.url;externalLink.textContent=place.action
+    return
+   }
+   const [,,,,text,form]=place
+   const a=text.search(new RegExp('\\b'+form+'\\b','i'))
    quote.replaceChildren('… '+text.slice(0,a),node('mark','',form),text.slice(a+form.length)+' …')
   }
+  options.hidden=src.length===1&&external.length===1
   options.onchange=example;example()
-  context.append(options,quote,goTo)
+  context.append(options,quote,goTo,externalLink)
   panel.insertBefore(context,panel.querySelector('.deckCredit'))
  }
  const info=node('details','deckCredit')
- info.innerHTML='<summary>Lịch ôn và nguồn</summary>Chọn Đã nhớ để ôn sau 1, 3, 7, 14 và 30 ngày. Lọc Đến hạn để ôn. Điểm nhớ được lưu riêng với Sổ từ. Cấp độ tham khảo theo từ, có thể khác theo nghĩa. Ví dụ học được soạn riêng. Trích đoạn lấy từ đề, có thể có lỗi nhận dạng chữ.<br><a href="https://github.com/tyypgzl/Oxford-5000-words" target="_blank" rel="noopener">Oxford 5000</a> · <a href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noopener">Octanove</a> · Hình <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji © Twitter và cộng tác viên</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'
+ info.innerHTML='<summary>Lịch ôn và nguồn</summary>Chọn Đã nhớ để ôn sau 1, 3, 7, 14 và 30 ngày. Lọc Đến hạn để ôn. Điểm nhớ được lưu riêng với Sổ từ. Cấp độ tham khảo theo từ, có thể khác theo nghĩa. Ví dụ học được soạn riêng. Trích đoạn từ 8 Vol có thể có lỗi nhận dạng chữ. Mục Cambridge IELTS chỉ gồm các bản trích sách đánh số. Reading mẫu và Listening mẫu còn có bài tập từ Cambridge English, The Official Cambridge Guide và IELTS.org. Câu hỏi Listening có thể chứa phương án gây nhiễu. Chọn Lời thoại để học từ nghe thấy trong bản thu hoặc transcript. Nhãn C1 và C2 đối chiếu theo các danh sách dưới đây.<br><a href="https://github.com/tyypgzl/Oxford-5000-words" target="_blank" rel="noopener">Oxford 5000</a> · <a href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noopener">Octanove</a> · Hình <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji © Twitter và cộng tác viên</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'
  panel.append(info)
 }
-if(location.hash==='#upgrade')start()
+if(location.hash==='#upgrade')start(['C1','C2'].includes(query.get('level'))?query.get('level'):'all',query.get('word'))
 })()

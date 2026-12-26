@@ -39,3 +39,17 @@
 
 @media(max-width:600px){main.reader .journey button:nth-child(3){grid-column:auto}main .journey #upgrade{white-space:normal}}
 @media(max-width:360px){main.reader .journey #upgrade,main.reader .journey button:nth-child(3){grid-column:span 2}}
+.deckTools.deckPicker{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;margin-top:4px}
+.deckPicker select{width:100%;max-width:100%;min-width:0;text-overflow:ellipsis}
+.deckPicker .deckSource{background:#f1edff;color:#573abe}
+.deckNew{display:block;width:100%;font-size:14px;color:#5634ab;background:#fff4d9;margin-top:12px;padding:9px}
+.deckContext .quote{overflow-wrap:anywhere;font-size:14px;line-height:1.7}
+.deckContext .officialLink{display:inline-block;padding:8px 14px;background:#ede8ff;color:#5536ba;border-radius:12px;text-decoration:none;font-weight:700}
+.deckContext [hidden]{display:none!important}
+.deckContext select{width:100%;text-overflow:ellipsis}
+@media(max-width:560px){
+ .deckTools.deckPicker{grid-template-columns:minmax(0,1fr) auto}
+ .deckPicker .deckSource{grid-column:span 2}
+ .deckTools.deckPicker select{max-width:100%}
+ .deckNew{font-size:13px}
+}
