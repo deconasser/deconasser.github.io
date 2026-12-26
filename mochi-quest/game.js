@@ -2,7 +2,29 @@
 const $=id=>document.getElementById(id), sound=$('sound'), modal=document.querySelector('dialog');
 const saved=JSON.parse(localStorage.getItem('mochi-v1')||'{}'), results=saved.results||{}, edits=saved.edits||{};
 let ti=saved.test||0, qi=saved.question||0, test,round,id,pg,start,end,full=false,loop=false,rate=1,chosen=[],checked=false,queue=null;
-function save(){localStorage.setItem('mochi-v1',JSON.stringify({test:ti,question:qi,results,edits}))}
+// Navigation in a second tab must not overwrite answers or clip edits from the first.
+const progressKey='mochi-v1';
+function mergeProgress(latest){
+ for(const [target,fresh] of [[results,latest.results],[edits,latest.edits]]){
+  for(const k of Object.keys(target))if(!Object.hasOwn(fresh||{},k))delete target[k];
+  Object.assign(target,fresh);
+ }
+}
+function save(change){
+ const latest=JSON.parse(localStorage.getItem(progressKey)||'{}');
+ latest.results??={};latest.edits??={};
+ if(change==='result')latest.results[id]=results[id];
+ if(change==='edit'){
+  if(edits[id])latest.edits[id]=edits[id];else delete latest.edits[id];
+ }
+ mergeProgress(latest);
+ localStorage.setItem(progressKey,JSON.stringify({...latest,test:ti,question:qi}));
+}
+addEventListener('storage',e=>{
+ if(e.key!==progressKey)return;
+ mergeProgress(JSON.parse(localStorage.getItem(progressKey)||'{}'));
+ progress();
+});
 function btn(text,fn,cl=''){let b=document.createElement('button');b.textContent=text;b.type='button';b.className=cl;b.onclick=fn;return b}
 function grid(){let g=document.createElement('div');g.className='grid';$('body').append(g);return g}
 function show(title,wide=false){sound.pause();dispatchEvent(new Event(wide?'mochiStudy':'mochiMenu'));modal.classList.toggle('wide',wide);modal.querySelector('h2').textContent=title;$('body').replaceChildren();if(!modal.open)modal.showModal();modal.scrollTop=0}
@@ -66,32 +88,40 @@ function page(n){
 }
 $('zoom').onclick=()=>{show(label(test)+' · Trang '+(pg+1),true);let img=new Image();img.src=test.pages[pg];img.onclick=()=>img.classList.toggle('magnified');$('body').append(img)};
 const clock=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+let pendingSeek=null;
+const position=()=>pendingSeek??sound.currentTime;
 function update(){
  const d=sound.duration||end;
  let a=full?0:start,b=full?d:end;
- $('seek').min=a;$('seek').max=b;$('seek').value=sound.currentTime;
- $('time').textContent=clock(Math.max(0,sound.currentTime-a))+' / '+clock(b-a);
+ $('seek').min=a;$('seek').max=b;$('seek').value=position();
+ $('time').textContent=clock(Math.max(0,position()-a))+' / '+clock(b-a);
  $('full').classList.toggle('on',full);$('loop').classList.toggle('on',loop);
 }
 function cue(){
  [start,end]=edits[id]||[round.s,round.e];$('status').textContent=clock(start)+' – '+clock(end)+' · '+(edits[id]?'Mốc của bạn':round.note)+'. Có thể mở cả file và đặt lại mốc trên máy này.';
  $('script').textContent=(edits[id]?'Lời thoại theo mốc ban đầu · ':'')+round.script||'Chưa có lời thoại cho đoạn này.';update()
 }
-function point(x){if(sound.readyState)sound.currentTime=Math.max(0,Math.min(x,sound.duration));update()}
-async function play(){try{if(!full&&(sound.currentTime<start||sound.currentTime>=end-.04))point(start);sound.playbackRate=rate;await sound.play()}catch(e){if(e.name!=='AbortError')$('message').textContent='Không phát được audio. Kiểm tra file '+round.file}}
-sound.onloadedmetadata=()=>{sound.playbackRate=rate;point(start)};
+function point(x){
+ if(sound.readyState){
+  pendingSeek=null;
+  sound.currentTime=Math.max(0,Math.min(x,sound.duration));
+ }else pendingSeek=x;
+ update()
+}
+async function play(){try{if(!full&&(position()<start||position()>=end-.04))point(start);sound.playbackRate=rate;await sound.play()}catch(e){if(e.name!=='AbortError')$('message').textContent='Không phát được audio. Kiểm tra file '+round.file}}
+sound.onloadedmetadata=()=>{sound.playbackRate=rate;point(pendingSeek??start)};
 sound.onplay=()=>{$('play').textContent='Ⅱ'};sound.onpause=()=>{$('play').textContent='▶'};
 setInterval(()=>{if(!sound.paused){if(!full&&sound.currentTime>=end){if(!loop)sound.pause();point(start)}update()}},45);
 sound.onended=()=>{point(full?0:start);if(loop)play()};
 $('more').onclick=()=>{if($('more').classList.toggle('on')){start=Math.max(0,start-10);end=Math.min(sound.duration||end+10,end+10);$('more').textContent='Mốc gốc'}else{cue();$('more').textContent='± 10 giây'}full=false;point(start);play()};
 $('play').onclick=()=>sound.paused?play():sound.pause();
-$('back').onclick=()=>{point(Math.max(full?0:start,sound.currentTime-5));play()};
+$('back').onclick=()=>{point(Math.max(full?0:start,position()-5));play()};
 $('loop').onclick=()=>{loop=!loop;update()};
 $('full').onclick=()=>{full=!full;if(!full)point(start);update()};
 $('speed').onclick=()=>{rate=({1:1.25,1.25:1.5,1.5:.75,.75:.9,.9:1})[rate];sound.playbackRate=rate;$('speed').textContent=rate+'×'};
 $('seek').oninput=e=>point(+e.target.value);
 for(const name of ['left','right','reset'])$(name).onclick=()=>{
- let pair=name==='left'?[sound.currentTime,end]:[start,sound.currentTime];if(name==='reset')delete edits[id];else if(pair[1]-pair[0]>.5)edits[id]=pair;else return $('status').textContent='Điểm cuối phải sau điểm đầu ít nhất nửa giây.';$('more').classList.remove('on');$('more').textContent='± 10 giây';cue();save()};
+ let pair=name==='left'?[position(),end]:[start,position()];if(name==='reset')delete edits[id];else if(pair[1]-pair[0]>.5)edits[id]=pair;else return $('status').textContent='Điểm cuối phải sau điểm đầu ít nhất nửa giây.';$('more').classList.remove('on');$('more').textContent='± 10 giây';cue();point(start);save('edit')};
 function go(i,j){
  dispatchEvent(new Event('mochiStudy'))
  modal.close();sound.pause();$('fox').className="";if(window.scrollY>150)window.scrollTo(0,0);ti=i;qi=j;test=bank[i];round=test.rounds[j];id=key(test,round);chosen=[];checked=false;full=false;
@@ -116,7 +146,9 @@ function go(i,j){
  if(checked)return;if(chosen.includes(x))chosen=chosen.filter(v=>v!==x);else{if(!round.multi)chosen=[];if(chosen.length<round.a.length)chosen.push(x)}
  Array.from($('answer').children).forEach((el,n)=>el.classList.toggle('on',chosen.includes(round.options[n])));},round.labels?'option':'');$('answer').append(b)})}
  else round.a.forEach((a,n)=>{let l=document.createElement('label');l.textContent=round.a.length>1?String(round.n+n)+(round.places?' · '+round.places[n]:''):'';let field=document.createElement(round.options?'select':'input');field.setAttribute('aria-label','Câu '+(round.n+n));if(round.options){field.add(new Option('—',''));for(let x of round.options)field.add(new Option(x,x))}else{field.placeholder='Nhập đáp án…';field.autocomplete='off';field.spellcheck=false}l.append(field);$('answer').append(l)});
- progress();page(round.page);cue();if(sound.getAttribute('src')!==round.file)sound.src=round.file;else point(start);
+ progress();page(round.page);cue();if(sound.getAttribute('src')!==round.file){
+  pendingSeek=start;sound.src=round.file;update()
+ }else point(start);
  save()
 }
 function norm(s){return s.toLowerCase().trim().replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/(\d):(\d)/g,'$1.$2').replace(/[-\s’']/g,'').replace(/\.$/,'')}
@@ -127,7 +159,7 @@ function check(){
  const fields=Array.from($('answer').querySelectorAll('input,select')),values=fields.length?fields.map(f=>f.value.trim()):chosen;
  if(values.length!==round.a.length||values.some(x=>!x)){ $('message').textContent='Bạn cần điền đủ đáp án.';return }
  const already=done(test,round);let ok=round.multi?[round.a,...(round.alternatives||[])].some(key=>key.every(a=>values.some(x=>matches(x,a)))):values.every((x,i)=>matches(x,round.a[i]));
- results[id]=ok?1:-1;checked=true;save();progress();sound.pause();
+ results[id]=ok?1:-1;checked=true;save("result");progress();sound.pause();
  $('message').className=ok?'good':'';$('message').textContent=ok?(already?'Chính xác!':'Chính xác! +'+round.a.length+' ★'):'Đáp án đúng là '+round.a.join(' · ')+'. Đã lưu vào Ôn lỗi.';
  if(round.reason)$('message').textContent+=' '+round.reason;
  $('check').textContent='Tiếp tục →';fields.forEach(f=>f.disabled=true);
@@ -146,6 +178,7 @@ function advance(){sound.pause();
 }
 $('check').onclick=check;$('answer').onsubmit=e=>{e.preventDefault();check()};
 $('next').onclick=advance;$('prev').onclick=()=>go(ti,qi-1);
-document.addEventListener('keydown',e=>{if(e.target===$('fox')||modal.open||e.target.matches('input,button,select,summary'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='Enter')check()});
+document.addEventListener('keydown',e=>{if(e.defaultPrevented||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,button,select,a,textarea,summary,[role=button]'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='Enter')check()});
 for(let i=0;i<27;i++){let star=document.createElement('i');star.textContent='✦';star.style.cssText='left:'+(30+Math.random()*68)+'%;top:'+Math.random()*54+'%;font-size:'+(6+Math.random()*12)+'px;animation-delay:-'+Math.random()+'s';$('scene').append(star)}
+if(!bank[ti]?.rounds[qi])ti=qi=0;
 go(ti,qi);

@@ -62,7 +62,7 @@ function model(s){
 const dialog=elem('dialog','closet')
 document.body.append(dialog)
 let slot='set',choice=null,ownedOnly=false
-function open(){slot='set';choice=null;ownedOnly=false;draw();dialog.showModal()}
+function open(){document.getElementById('sound')?.pause();slot='set';choice=null;ownedOnly=false;draw();dialog.showModal()}
 function apply(s,k,v){
  if(k==='set'&&(v||s.set))s.hat=s.shirt=s.scarf=null
  s[k]=v;return s

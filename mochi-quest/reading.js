@@ -2,7 +2,29 @@
 const $=id=>document.getElementById(id), sound=$('sound'), modal=document.querySelector('dialog');
 const saved=JSON.parse(localStorage.getItem('mochi-read-v1')||'{}'), results=saved.results||{}, edits=saved.edits||{};
 let ti=saved.test||0, qi=saved.question||0, test,round,id,pg,start,end,full=false,loop=false,rate=1,chosen=[],checked=false,queue=null;
-function save(){localStorage.setItem('mochi-read-v1',JSON.stringify({test:ti,question:qi,results,edits}))}
+// Navigation in a second tab must not overwrite answers or clip edits from the first.
+const progressKey='mochi-read-v1';
+function mergeProgress(latest){
+ for(const [target,fresh] of [[results,latest.results],[edits,latest.edits]]){
+  for(const k of Object.keys(target))if(!Object.hasOwn(fresh||{},k))delete target[k];
+  Object.assign(target,fresh);
+ }
+}
+function save(change){
+ const latest=JSON.parse(localStorage.getItem(progressKey)||'{}');
+ latest.results??={};latest.edits??={};
+ if(change==='result')latest.results[id]=results[id];
+ if(change==='edit'){
+  if(edits[id])latest.edits[id]=edits[id];else delete latest.edits[id];
+ }
+ mergeProgress(latest);
+ localStorage.setItem(progressKey,JSON.stringify({...latest,test:ti,question:qi}));
+}
+addEventListener('storage',e=>{
+ if(e.key!==progressKey)return;
+ mergeProgress(JSON.parse(localStorage.getItem(progressKey)||'{}'));
+ progress();
+});
 function btn(text,fn,cl=''){let b=document.createElement('button');b.textContent=text;b.type='button';b.className=cl;b.onclick=fn;return b}
 function grid(){let g=document.createElement('div');g.className='grid';$('body').append(g);return g}
 function show(title,wide=false){sound.pause();dispatchEvent(new Event(wide?'mochiStudy':'mochiMenu'));modal.classList.toggle('wide',wide);modal.querySelector('h2').textContent=title;$('body').replaceChildren();if(!modal.open)modal.showModal();modal.scrollTop=0}
@@ -52,7 +74,7 @@ function check(){
  const fields=Array.from($('answer').querySelectorAll('input,select')),values=fields.length?fields.map(f=>f.value.trim()):chosen;
  if(values.length!==round.a.length||values.some(x=>!x)){ $('message').textContent='Bạn cần điền đủ đáp án.';return }
  const already=done(test,round);let ok=round.multi?[round.a,...(round.alternatives||[])].some(key=>key.every(a=>values.some(x=>matches(x,a)))):values.every((x,i)=>matches(x,round.a[i]));
- results[id]=ok?1:-1;checked=true;save();progress();sound.pause();
+ results[id]=ok?1:-1;checked=true;save("result");progress();sound.pause();
  $('message').className=ok?'good':'';$('message').textContent=ok?(already?'Chính xác!':'Chính xác! +'+round.a.length+' ★'):'Đáp án đúng là '+round.a.join(' · ')+'. Đã lưu vào Ôn lỗi.';
  if(round.reason)$('message').textContent+=' '+round.reason;
  $('check').textContent='Tiếp tục →';fields.forEach(f=>f.disabled=true);
@@ -128,7 +150,7 @@ function go(i,j){
  if(active)path.scrollLeft=active.offsetLeft-(path.clientWidth-active.offsetWidth)/2
  const missing=Array.from({length:40},(_,i)=>i+1).filter(n=>!test.numbers.includes(n))
  const warning=missing.length?'Bản gốc thiếu câu hoặc dữ kiện ở số '+missing.join(', ')+'. Đã bỏ qua khi tính điểm.':''
- $('notice').textContent=round.note||warning||(test.k===696?'Đáp án tham khảo được suy ra từ bài đọc.':'')
+ $('notice').textContent=[round.note||(test.k===696?'Đáp án tham khảo được suy ra từ bài đọc.':''),warning].filter(Boolean).join(' ')
  if(test.k===252&&round.n>=21&&round.n<=26&&$('answer').querySelector('input'))$('answer').querySelector('input').placeholder='Nhập đáp án câu '+round.title
  if(flip&&window.scrollY>200)$('passages').scrollIntoView({block:'start'})
  save()
@@ -144,7 +166,7 @@ $('check').onclick=check
 $('answer').onsubmit=e=>{e.preventDefault();check()}
 $('next').onclick=advance;$('prev').onclick=()=>go(ti,qi-1)
 document.addEventListener('keydown',e=>{
- if(modal.open||e.target.matches('input,button,select,a,summary,[role=button]')||e.ctrlKey||e.metaKey||e.altKey)return
+ if(e.defaultPrevented||document.querySelector('dialog[open]')||e.target.closest('input,button,select,a,textarea,summary,[role=button]')||e.ctrlKey||e.metaKey||e.altKey)return
  if(e.key==='Enter'){e.preventDefault();check()}
 })
 if(!bank[ti]?.rounds[qi])ti=qi=0

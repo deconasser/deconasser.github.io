@@ -68,18 +68,20 @@ function practice(k){
  text.oninput=()=>{change(k,{draft:text.value});status.textContent='';get('.diff').replaceChildren()}
  const audio=clip=new Audio(r.file);audio.preload='metadata'
  let repeat=false,speed=1
- function draw(){const t=Math.max(a,Math.min(b,audio.currentTime));slider.value=t;get('output').textContent=clock(t-a)+' / '+clock(b-a)}
- function seek(t){audio.currentTime=Math.min(b,Math.max(a,t));draw()}
+ let pending=a
+ const position=()=>pending??audio.currentTime
+ function draw(){const t=Math.max(a,Math.min(b,position()));slider.value=t;get('output').textContent=clock(t-a)+' / '+clock(b-a)}
+ function seek(t){pending=Math.min(b,Math.max(a,t));if(audio.readyState){audio.currentTime=pending;pending=null}draw()}
  async function startAudio(){
-  if(audio.currentTime<a||audio.currentTime>=b-.04)seek(a)
+  if(position()<a||position()>=b-.04)seek(a)
   audio.playbackRate=speed;dispatchEvent(new Event('mochiStudy'))
   try{await audio.play()}catch(e){if(e.name!=='AbortError'&&audio===clip)status.textContent='Chưa phát được đoạn nghe. Hãy thử lại.'}
  }
  const playBtn=btn('▶ Nghe',()=>audio.paused?startAudio():audio.pause())
  const repeatBtn=btn('↻ Lặp',()=>{repeat=!repeat;repeatBtn.classList.toggle('on',repeat)})
  const rateBtn=btn('1×',()=>{speed=({1:.75,.75:.5,.5:.9,.9:1})[speed];audio.playbackRate=speed;rateBtn.textContent=speed+'×'})
- get('.dictControls').append(playBtn,btn('↶ 3s',()=>{seek(audio.currentTime-3);startAudio()}),repeatBtn,rateBtn,btn('Từ đầu',()=>{seek(a);startAudio()}))
- audio.onloadedmetadata=()=>seek(a)
+ get('.dictControls').append(playBtn,btn('↶ 3s',()=>{seek(position()-3);startAudio()}),repeatBtn,rateBtn,btn('Từ đầu',()=>{seek(a);startAudio()}))
+ audio.onloadedmetadata=()=>seek(pending??a)
  audio.onplay=()=>playBtn.textContent='Ⅱ Dừng'
  audio.onpause=()=>playBtn.textContent='▶ Nghe'
  slider.oninput=()=>seek(+slider.value)

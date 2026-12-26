@@ -23,7 +23,9 @@ $('essay').oninput=()=>{
 }
 function openTask(t,id){
  pool=bank.filter(r=>r.task===t)
- cur=pool.find(r=>r.id===+id)||pool[0]
+ const nextTask=pool.find(r=>r.id===+id)||pool[0]
+ if(nextTask===cur)return
+ cur=nextTask
  target=t===1?150:250
  $('one').setAttribute('aria-pressed',t===1);$('two').setAttribute('aria-pressed',t===2)
  $('library').textContent='☷ Kho đề 2026 · '+pool.length
@@ -36,7 +38,7 @@ function openTask(t,id){
  count();$('reset').click()
  try{localStorage.setItem('lastWriting'+t,cur.id);localStorage.setItem('lastWriting',t)}catch{}
 }
-function select(t){openTask(t,read('lastWriting'+t))}
+function select(t){if(cur?.task===t)return;openTask(t,read('lastWriting'+t))}
 $('one').onclick=()=>select(1);$('two').onclick=()=>select(2)
 $('next').onclick=()=>openTask(cur.task,pool[(pool.indexOf(cur)+1)%pool.length].id)
 $('shuffle').onclick=()=>openTask(cur.task,pool[(pool.indexOf(cur)+1+Math.floor(Math.random()*(pool.length-1)))%pool.length].id)

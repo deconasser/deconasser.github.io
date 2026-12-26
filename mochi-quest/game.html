@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ff">
+<title>GAME • Mochi Quest</title>
+<link rel="icon" href="mochi.svg">
+<link rel="stylesheet" href="arcade.css?v=1">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+ <defs>
+  <linearGradient id="wing" x2="0.3" y2="1"><stop stop-color="#fff"/><stop offset=".52" stop-color="#faf7ff"/><stop offset=".54" stop-color="#d9e2ff"/><stop offset="1" stop-color="#83b0fe"/></linearGradient>
+  <linearGradient id="red" x2="0" y2="1"><stop stop-color="#ffcb64"/><stop offset=".48" stop-color="#ff7845"/><stop offset="1" stop-color="#ed3572"/></linearGradient>
+  <linearGradient id="glass" x2=".35" y2="1"><stop stop-color="#c5ffff"/><stop offset=".38" stop-color="#70ecff"/><stop offset="1" stop-color="#3289ee"/></linearGradient>
+  <linearGradient id="metal" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset=".53" stop-color="#fff5ff"/><stop offset=".54" stop-color="#dec3ff"/><stop offset="1" stop-color="#9e7aef"/></linearGradient>
+  <symbol id="sparkle" viewBox="0 0 40 40"><path d="M20 0Q22 18 40 20Q22 22 20 40Q18 22 0 20Q18 18 20 0Z" fill="currentColor"/></symbol>
+  <symbol id="plane" viewBox="0 0 260 212">
+   <g stroke="#392e70" stroke-width="5" stroke-linejoin="round">
+    <path d="M83 127L78 166L104 159L117 138M177 127L182 166L156 159L143 138" fill="#ff4d79"/>
+    <path d="M103 114L34 94Q9 90 7 112Q11 133 112 147L148 147Q249 133 253 112Q251 90 226 94L157 114Z" fill="url(#wing)"/>
+    <path d="M39 96L52 98L49 132L35 128Z M221 96L208 98L211 132L225 128Z" fill="#ee4979" stroke="none"/>
+    <path d="M69 95Q74 66 92 60L166 60Q184 66 191 95L167 125H93Z" fill="url(#glass)"/>
+    <rect x="65" y="87" width="130" height="38" rx="19" fill="#7447c2"/>
+    <image href="mochi.svg" x="67" y="3" width="126" height="112"/>
+    <path d="M77 98Q125 119 183 98L179 125C173 176 87 176 81 125Z" fill="url(#red)"/>
+    <path d="M96 109Q130 118 164 109L155 146H105Z" fill="#fff6df" stroke="none"/>
+    <circle cx="130" cy="133" r="31" fill="url(#wing)"/>
+    <circle cx="130" cy="133" r="21" fill="#504592"/>
+    <circle cx="130" cy="133" r="11" stroke="#554294" fill="#8dffff"/>
+    <path d="M123 165L130 196L137 165" fill="#fff9a4" stroke="#ffab47"/>
+    <path d="M58 113h11m125 0h11" stroke="white" stroke-linecap="round"/>
+    <path d="M21 90V78m218 12V78" stroke="#ffea83" stroke-linecap="round"/>
+   </g>
+  </symbol>
+  <symbol id="ufo" viewBox="0 0 166 104">
+   <g stroke="#302558" stroke-width="5" stroke-linejoin="round">
+    <path d="M83 34V12" stroke-width="6"/><circle cx="83" cy="11" r="7" fill="#ffdf66"/>
+    <path d="M28 61C36 6 130 6 138 61Z" fill="url(#glass)"/>
+    <rect x="44" y="35" rx="20" width="78" height="47" fill="#514183"/>
+    <path d="M56 46l14 6m40-6-14 6" stroke="#fff492" stroke-linecap="round" stroke-width="7"/>
+    <path d="M49 81Q83 113 117 81" fill="#fff470"/>
+    <path d="M29 54Q82 65 137 54C223 100-56 100 29 54Z" fill="#c079fc"/>
+    <path d="M17 74Q83 89 149 74" stroke="#8055d7" stroke-width="6" fill="none"/>
+    <path d="M36 68h6m38 4h6m38-4h6" stroke="#fff7ac" stroke-width="7" stroke-linecap="round"/>
+    <path d="M49 32l8-4" stroke="white" stroke-linecap="round"/>
+   </g>
+  </symbol>
+  <symbol id="fighter" viewBox="0 0 166 104">
+   <g stroke="#362563" stroke-width="5" stroke-linejoin="round">
+    <path d="M48 34L22 7L18 44L48 58M118 34L144 7L148 44L118 58" fill="#ee698e"/>
+    <path d="M41 26L3 48L12 70L58 66L108 66L154 70L163 48L125 26Z" fill="url(#metal)"/>
+    <path d="M22 48L29 61M144 48L137 61" stroke="#6c44bf" stroke-width="8"/>
+    <path d="M38 48C28 -9 138 -9 128 48L85 85Z" fill="url(#glass)"/>
+    <path d="M43 38C48 11 118 11 123 38L102 62H64Z" fill="#564184"/>
+    <path d="M61 32L71 37M105 32L95 37" stroke="#fff79a" stroke-width="7" stroke-linecap="round"/>
+    <path d="M37 38Q83 60 129 38Q124 70 91 91Q83 97 75 91Q42 70 37 38Z" fill="url(#red)"/>
+    <path d="M71 61l12 13 12-13" stroke="#fff6cc" fill="none" stroke-width="7"/>
+   </g>
+  </symbol>
+  <symbol id="bot" viewBox="0 0 200 200">
+   <g stroke="#32235f" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M100 54L111 24"/><circle cx="113" cy="17" r="12" fill="#ffd569"/><circle cx="110" cy="13" r="4" fill="#fff" stroke="none"/>
+    <rect x="59" y="111" width="82" height="75" rx="35" fill="url(#metal)"/>
+    <path d="M94 148l-6 15h12l-4 13 17-17h-12l4-11" fill="#be60fb" stroke="none"/>
+    <rect x="6" y="65" width="188" height="58" rx="23" fill="#8470ff"/>
+    <rect x="20" y="38" width="160" height="105" rx="45" fill="url(#metal)"/>
+    <rect x="34" y="56" width="132" height="74" rx="33" fill="#392d66"/>
+    <path d="M61 78v13m78-13v13" stroke="#6affee" stroke-width="11"/>
+    <path d="M89 100q11 15 22 0" stroke="#7affff" fill="none"/>
+    <path d="M53 104h10m74 0h10" stroke="#ff86c5"/>
+    <ellipse cx="39" cy="151" rx="17" ry="22" transform="rotate(-35 39 151)" fill="url(#metal)"/>
+    <ellipse cx="164" cy="149" rx="17" ry="22" transform="rotate(40 164 149)" fill="url(#metal)"/>
+   </g>
+  </symbol>
+  <symbol id="cloud" viewBox="0 0 230 96"><path d="M2 93Q-6 64 34 62C36 47 49 37 69 41C83-12 156-11 172 47Q210 41 211 74Q228 73 230 93Z" fill="#f9fdff"/><path d="M2 93Q47 84 53 74Q100 95 147 65Q158 81 184 78Q219 93 230 93Z" fill="#c9e6ff"/></symbol>
+  <symbol id="pad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M6 5h12c3 0 4 6 5 12 0 4-4 3-8-1H9c-4 4-8 5-8 1C2 11 3 5 6 5Z"/><path d="M6 10h4M8 8v4m7-1h.3m2-2.5h.3"/></g></symbol>
+ </defs>
+</svg>
+<header>
+ <a href="index.html" class="brand"><img src="mochi.svg" alt="">Mochi Quest</a>
+ <nav aria-label="Kỹ năng"><a href="index.html">♫ Listening</a><a href="reading.html">▤ Reading</a><a href="writing.html">✎ Writing</a><a aria-current="page" href="game.html"><svg width="17" height="17"><use href="#pad"/></svg> GAME</a></nav>
+ <button id="sfx" aria-pressed="true">Âm thanh</button>
+</header>
+<main>
+<section id="lobby">
+ <div class="heading">
+  <div><small class="eyebrow"><svg width="21" height="21"><use href="#pad"/></svg> MOCHI ARCADE</small><h1>Game từ vựng</h1></div>
+  <div class="filters"><label>Bộ từ<select id="pool"></select></label><label>Độ khó<select id="difficulty"><option value="0">Thư giãn</option><option value="1" selected>Vừa sức</option><option value="2">Thử thách</option></select></label></div>
+ </div>
+ <div class="cards">
+  <article>
+   <div class="world sky" aria-hidden="true">
+    <div class="land"></div><div class="streaks"></div>
+    <svg class="pilot"><use href="#plane"/></svg>
+    <div class="target demo"><svg><use href="#ufo"/></svg><b><em>ins</em>ight</b></div>
+    <div class="bolt"></div><div class="bolt mini"></div>
+   </div>
+   <div class="info">
+    <div class="meta"><small>LUYỆN GÕ</small><span id="airBest"></span></div>
+    <h2>Phi đội Mochi</h2>
+    <p>Gõ đúng từ để bắn hạ phi đội đối thủ trước khi chúng vượt vạch. Bạn có 3 mạng cho 12 mục tiêu.</p>
+    <label class="check"><input type="checkbox" id="recall"> Ẩn từ tiếng Anh, chỉ gợi ý chữ đầu</label>
+    <button class="primary" id="fly">Cất cánh <span>→</span></button>
+   </div>
+  </article>
+  <article class="violet">
+   <div class="world cosmos" aria-hidden="true">
+    <div class="ring"></div><div class="rift"></div>
+    <div class="foxy"><img src="mochi.svg" alt=""></div>
+    <strong class="vs">VS</strong>
+    <svg class="robot"><use href="#bot"/></svg>
+   </div>
+   <div class="info">
+    <div class="meta"><small>SOLO VỚI MÁY</small><span id="soloBest"></span></div>
+    <h2>Đấu trí 1v1</h2>
+    <p>So tài với robot Bơ qua 8 câu. Chọn đúng được 100 điểm, nhanh hơn Bơ được thưởng 50 điểm.</p>
+    <label class="check"><input type="checkbox" id="reverse"> Đổi chiều sang Việt → Anh</label>
+    <button class="primary" id="duel">Vào đấu trường <span>→</span></button>
+   </div>
+  </article>
+ </div>
+ <div class="lesson"><div><b id="count"></b> <span id="stats"></span></div><a href="index.html#upgrade">Mở thẻ từ vựng ↗</a></div>
+ <details id="mistakes"><summary></summary><div class="words"></div></details>
+</section>
+<section id="match" hidden>
+ <div class="toolbar"><button id="pause" aria-label="Tạm dừng">Ⅱ <span>Tạm dừng</span></button><b id="stage"></b><strong id="points"></strong></div>
+ <div id="air" hidden>
+  <div class="sky field" id="field">
+   <div class="land"></div><div class="limit"></div>
+   <div id="shield" aria-label="Số mạng"></div><div id="streak"></div>
+   <div id="targets"></div>
+   <svg id="ship" aria-label="Máy bay của Mochi"><use href="#plane"/></svg>
+  </div>
+  <div id="console">
+   <div id="hint" aria-live="polite"></div>
+   <div class="entry"><input id="type" aria-label="Gõ từ tiếng Anh" placeholder="Gõ từ để bắn…" autocomplete="off" autocapitalize="off" spellcheck="false" lang="en" inputmode="text" maxlength="30"><button id="reveal">Gợi ý</button></div>
+   <div id="tip">Gõ chữ đầu để ngắm. Gõ đủ từ, máy bay tự bắn.</div>
+  </div>
+ </div>
+ <div id="solo" hidden>
+  <div class="cosmos arena">
+   <div class="side"><img src="mochi.svg" alt=""><div>Bạn <b id="you">0</b></div></div>
+   <div id="clock"></div>
+   <div class="side"><div>Bơ <b id="cpu">0</b></div><svg><use href="#bot"/></svg></div>
+  </div>
+  <div class="meter"><i></i></div>
+  <div id="quiz">
+   <div id="race"></div><h2 id="prompt"></h2>
+   <div id="choices"></div>
+   <div class="row"><div id="feedback" aria-live="polite"></div><button id="next" class="primary" hidden>Tiếp →</button></div>
+  </div>
+ </div>
+</section>
+<section id="results" hidden>
+ <small class="eyebrow" id="resultMode"></small><h1 id="headline"></h1>
+ <div id="summary"></div>
+ <div class="row"><button id="home">Về sảnh</button><button class="primary" id="again">Chơi lại →</button></div>
+ <div class="words" id="recap"></div>
+</section>
+<div id="noSave" role="status" hidden>Trình duyệt đang chặn lưu điểm. Bạn vẫn có thể chơi trong phiên này.</div>
+</main>
+<dialog id="break"><img src="mochi.svg" alt=""><h2>Tạm dừng</h2><p>Đồng hồ và đối thủ đang chờ bạn.</p><button class="primary" id="resume">Chơi tiếp →</button><button id="quit">Về sảnh</button></dialog>
+<script src="lexicon.js?v=advanced"></script><script src="arcade.js?v=1"></script>
+</body></html>

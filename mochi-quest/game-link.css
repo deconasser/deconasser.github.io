@@ -1,0 +1,16 @@
+header a.gameLink{color:#6841cc;font-weight:800;white-space:nowrap}
+.gameLink svg{vertical-align:-.21em}
+header .skills a,header nav a{padding-inline:12px}
+@media(max-width:1140px){
+ header:has(.skills){flex-wrap:wrap;gap:8px}
+ header .skills{order:3;width:100%}
+ header .skills a{flex:auto;text-align:center}
+}
+@media(max-width:520px){
+ header .skills a,header nav a{font-size:12px;padding-inline:4px;white-space:nowrap}
+ header nav:has(.gameLink){gap:1px}
+}
+@media(max-width:370px){
+ header .skills a,header nav a{font-size:11px;padding-inline:2px}
+ .gameLink svg{width:13px}
+}
