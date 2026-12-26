@@ -44,3 +44,23 @@ html[data-look]:not([data-look=moon]) :is(#check,.skills a[aria-current],#passag
 .dict p{font-size:15px}
 @media(max-width:760px){.reader #trail{padding-inline:14px}.reader #passages{scroll-margin-top:8px}}
 @media(prefers-reduced-motion:reduce){.skills *,#wallet,.catalog *{transition:none}}
+.journey{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+.journey button{font-size:14px;background:white;border:1px solid #dfdafa;box-shadow:0 3px #e8e4fa}
+.journey button:first-child{background:var(--region);color:white}
+.journey button:last-child{margin-left:auto}
+.landscape{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;background:#edeafc;border-radius:22px;margin:15px 0}
+.landscape button{background:linear-gradient(130deg,#251e4b,var(--region));color:white;text-align:left;box-shadow:0 4px #28235036}
+.landscape small{color:#ffe5ad;letter-spacing:1px}
+.landscape progress{display:block;width:100%;height:10px;margin-top:8px;accent-color:#ffcd57}
+.wordForm{display:grid;gap:9px;margin-top:15px}
+.wordForm input,.wordForm textarea{min-width:0;padding:12px;border:2px solid #dfdaf6;border-radius:12px;color:inherit;font:inherit}
+.wordCard{background:#f5f3ff;padding:14px;border-radius:16px;margin:12px 0}
+.wordCard button{font-size:13px;background:white;margin:3px}
+.questCard,.wordCard{overflow-wrap:anywhere;display:flow-root}
+.questCard p,.wordCard p{white-space:pre-wrap}
+@media(max-width:600px){.journey{gap:4px}.journey button{font-size:11px;padding:8px 5px}.landscape{padding:7px;gap:7px}.landscape button{min-width:0}}
+
+#island[data-region]:after{content:attr(data-region);position:absolute;top:15px;left:50%;transform:translateX(-50%);border-radius:20px;padding:6px 15px;background:var(--region);color:white;font-size:14px;font-weight:bold;box-shadow:0 3px 0 #19173355;pointer-events:none}
+.landscape button{position:relative;overflow:hidden;isolation:isolate}
+.landscape button:before{content:'';position:absolute;inset:0;background:#fff2;clip-path:polygon(0 80%,24% 42%,36% 60%,67% 20%,85% 52%,100% 34%,100% 100%,0 100%);z-index:-1}
+@media(max-width:800px){#island[data-region]:after{display:none}}
