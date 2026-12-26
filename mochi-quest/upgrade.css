@@ -1,0 +1,42 @@
+.journey #upgrade{background:linear-gradient(120deg,#6442be,#8051c8);color:white;box-shadow:0 3px #4c328f}
+.upgradePanel{font-size:15px;--accent:#6143bb}
+.deckTools,.deckActions,.deckMeter{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.deckTools select,.deckTools button{font-size:14px;padding:8px 12px}
+.deckMeter{margin:10px 0;color:#695b86;font-size:13px;white-space:nowrap}
+.deckMeter progress{flex:1;width:50%;height:9px;accent-color:var(--accent)}
+.pictureCard{width:100%;padding:18px 10px;background:linear-gradient(160deg,#edeaff,#faf4ff);border:1px solid #ded7fb;border-radius:24px;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.pictureCard[data-level=B2]{background:linear-gradient(155deg,#d8f3ee,#f3f9ff);border-color:#bde5dd}
+.pictureCard[data-level=C2]{background:linear-gradient(155deg,#ffe4d5,#fff4eb);border-color:#ffdcbe}
+.pictureCard:hover{transform:none}
+.deckTag{font-size:13px;color:#5c4b75}
+.art{display:grid;place-items:center;width:100%;height:165px;position:relative;isolation:isolate}
+.art:before{content:"";position:absolute;inset:4% 0;margin:auto;width:150px;border-radius:50%;background:#ffffffaa;box-shadow:0 0 0 9px #ffffff45;z-index:-1}
+.art:after{content:"✦";position:absolute;top:20%;left:calc(50% - 107px);font-size:25px;color:#ffbc48;text-shadow:188px 77px #ffc453,12px 80px #ac91ef,197px -4px #9e83ef}
+.art img{width:110px;height:110px;filter:drop-shadow(0 7px 5px #35246f22);animation:popWord .38s ease-out;cursor:inherit}
+@keyframes popWord{from{transform:translateY(10px) rotate(-8deg) scale(.8)}}
+.emoji{font-size:80px}
+.deckWord{font-size:clamp(24px,7vw,37px);font-weight:700;letter-spacing:-.03em;overflow-wrap:anywhere;max-width:100%}
+.flipTip{font-size:14px;color:#716486;margin-top:4px}
+.deckActions{margin:14px 0}
+.deckActions button{flex:1;min-height:46px;font-size:15px}
+.pictureCard.flipped{cursor:default;padding:10px}
+.flipped .art{height:70px}.flipped .art img{width:58px;height:58px}
+.flipped .art:before{width:66px}.flipped .art:after{display:none}
+.flipped .deckWord{font-size:27px}
+.sense{margin-top:10px;padding:8px 14px;border-left:4px solid #a387f2;background:#f7f5ff;border-radius:4px 12px 12px 4px}
+.sense p{margin:3px 0;color:#52476c;font-size:16px}
+.deckContext select{max-width:100%;margin-top:10px;font-size:14px}
+.deckContext mark{background:#ffe6a0}.deckCredit{font-size:13px}
+.upgradePanel summary{padding:4px 0}
+@media(max-width:600px){
+ main .journey{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ main .journey button{margin:0;font-size:12px;padding-inline:3px}
+ main:not(.reader) #upgrade{grid-column:span 2}
+ main.reader .journey #upgrade{grid-column:auto}
+ .deckActions button,.deckTools button,.deckTools select{font-size:13px;padding:8px}
+ .deckTools select{max-width:58%}
+ .art{height:148px}.art:before{width:138px}
+}
+
+@media(max-width:600px){main.reader .journey button:nth-child(3){grid-column:auto}main .journey #upgrade{white-space:normal}}
+@media(max-width:360px){main.reader .journey #upgrade,main.reader .journey button:nth-child(3){grid-column:span 2}}
