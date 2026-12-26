@@ -1,0 +1,111 @@
+/* Shared typography and controls */
+body,dialog{font-family:system-ui,"Segoe UI",Arial,sans-serif;color:#302d50}
+body{line-height:1.55}
+button,input,textarea,select{font-family:inherit}
+button,select,.skills a{font-weight:600}
+button{line-height:1.45}
+header b,h1,h2{letter-spacing:-.025em}
+small,#vol{letter-spacing:.065em;font-weight:700}
+small{color:#6244c7}
+#vol{color:#f3efff}
+#score,#wallet,#time,#clock,#trail,.dict output{font-variant-numeric:tabular-nums}
+#time,#clock,.dict output{font-family:inherit;white-space:nowrap}
+button:focus-visible,a:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:3px solid #e59c16;outline-offset:3px}
+#island #route{background:#251b5059;white-space:nowrap}
+#trail button{white-space:nowrap;flex-shrink:0}
+#trail button.done:not(.on){background:#107861}
+#trail button.on{font-weight:750}
+#answer button.option{line-height:1.55;padding:12px 14px;overflow-wrap:anywhere}
+#answer button.option:not(.on):hover{border-color:#b4a5ee;background:#faf8ff}
+#answer input:focus,.wordForm :is(input,textarea):focus{outline:2px solid #9481ee;outline-offset:1px}
+#message:empty{display:none}
+.actions{margin-top:16px}
+dialog{padding:24px;scrollbar-width:thin}
+dialog h2{font-size:22px;line-height:1.35;margin:4px 0 12px}
+dialog #close{flex:none;border-radius:50%;width:36px;height:36px;padding:0;align-self:flex-start}
+dialog .grid{gap:8px}
+dialog .grid button{font-size:14px}
+dialog .grid:has(>button:nth-child(8)){display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr))}
+dialog .grid:has(>button:nth-child(8)) button{padding:10px 5px}
+dialog .grid:first-child:has(>button:nth-child(8)){grid-template-columns:repeat(4,1fr)}
+dialog .wordForm{display:grid;grid-template-columns:minmax(0,1fr)}
+.wordForm textarea{min-height:95px}
+.landscape small{color:#fff8cd;text-shadow:0 1px 3px #281b59}
+.reader :is(#passages,#where,#pages) button.on,.reader .actions .primary{box-shadow:0 3px #145951}
+.reader #stage,.reader #type{color:#156960}
+.reader .pin{font-size:0;width:5px;height:18px;padding:0;background:#efaa26}
+.reader .pin:after{width:min(490px,90vw);background:linear-gradient(90deg,#ffd86570,transparent)}
+.reader #book,.reader #task,#book{scrollbar-width:thin;scrollbar-color:#bab3d4 #f5f3ff}
+.reader #trail{padding-inline:15px}
+main:not(.reader) #trail{bottom:6px;padding:19px 13px;overflow-x:auto;scrollbar-width:thin}
+#player .controls button{min-height:34px}
+#player #seek{width:0}
+#player .controls #more{white-space:nowrap}
+@container (max-width:335px){
+ main #player .controls button{font-size:12px;padding:6px 5px}
+}
+@container (max-width:295px){
+ main #player .controls button{font-size:11px;padding-inline:3px}
+ main #player .controls{gap:2px}
+}
+@media(max-width:960px){
+ header nav button,header #score{font-size:14px}
+ .reader #layout{gap:14px}
+ main:not(.reader) #layout{display:flex;flex-direction:column;gap:14px}
+ main:not(.reader) #layout>*{width:100%}
+}
+@media(max-width:760px){
+ header{padding:10px 12px;gap:9px}
+ header nav{width:100%;justify-content:space-between;gap:4px}
+ header nav button,header #score{font-size:13px;min-height:36px;padding:7px}
+ header nav button:not(#wallet){flex:auto}
+ .skills a{padding-block:8px}
+ .journey{justify-content:space-between;gap:6px}
+ .journey button{font-size:12px;padding:8px 6px;min-height:36px}
+ .journey button:last-child{margin-left:0}
+ #island #route{font-size:12px;padding:5px 8px}
+ #island #vol{font-size:11px}
+ #island #name{font-size:22px}
+ main:not(.reader) #trail{bottom:0;padding-inline:11px}
+ main:not(.reader) #trail button{font-size:11px;min-width:27px}
+ #answer .option{font-size:15px}
+ #answer input,.wordForm input,.wordForm textarea,textarea{font-size:16px}
+ dialog{padding:16px}
+ dialog h2{font-size:19px}
+ dialog .grid button{font-size:13px}
+ .reader #passages button,.reader #timer{min-height:35px}
+ .reader #clock{font-size:15px}
+ .reader #task{height:clamp(245px,34vh,380px)}
+ #player #time{font-size:12px}
+}
+@media(max-width:375px){
+ header nav button,header #score{font-size:12px;padding:7px 4px}
+ .reader .journey{display:grid;grid-template-columns:1fr 1fr}
+ .reader .journey button:last-child{grid-column:span 2}
+ .readerNav{justify-content:center}
+ .reader #passages{width:100%}
+ .reader #passages button{flex:1}
+ .reader #clock{margin-left:0}
+ .reader aside .line{gap:5px}
+ .reader #type{font-size:10px}
+ .reader #expand{font-size:12px}
+ main #player{padding-inline:9px}
+ dialog .grid:first-child:has(>button:nth-child(8)){gap:4px}
+}
+@media(prefers-reduced-motion:reduce){
+ body *,body *:before,body *:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}
+}
+#island #trail button.grouped{width:auto;max-width:none;min-width:max-content;padding:0 9px}
+button,select{transition:transform .16s,background-color .16s,box-shadow .16s}
+main:not(.reader) #trail{padding-block:23px;bottom:2px}
+@media(max-width:760px){main:not(.reader) #trail{bottom:0;padding-block:20px}}
+@media(max-width:365px){main #player .controls button{font-size:11px;padding:6px 3px}}
+
+@media(max-width:440px){
+ main:not(.reader) #pages:has(button:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}
+ #pages button{min-height:33px}
+ main:not(.reader) #trail{gap:6px}
+}
+#trail{overscroll-behavior-inline:contain}
+#island .intro{z-index:1;pointer-events:none}
+#island .intro button{pointer-events:auto}

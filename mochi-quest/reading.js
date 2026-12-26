@@ -42,7 +42,7 @@ function progress(){
  $('score').textContent='★ '+bank.reduce((a,t)=>a+count(t),0);
  $('route').textContent=count(test)+ '/'+test.total+' câu đúng　·　Mê cung ⌄';
  $('trail').replaceChildren();test.rounds.forEach((r,j)=>{if(r.part===round.part){
- let b=btn(r.title,()=>{queue=null;go(ti,j)},j===qi?'on':done(test,r)?'done':results[key(test,r)]===-1?'miss':'');if(r.a.length>1)b.style.width='auto',b.style.padding='0 9px';$('trail').append(b)}})
+ let b=btn(r.title,()=>{queue=null;go(ti,j)},j===qi?'on':done(test,r)?'done':results[key(test,r)]===-1?'miss':'');if(r.a.length>1)b.classList.add('grouped');$('trail').append(b)}})
 }
 function norm(s){return s.toLowerCase().trim().replace(/(\d),(?=\d{3}\b)/g,'$1').replace(/(\d)(st|nd|rd|th)\b/g,'$1').replace(/(\d):(\d)/g,'$1.$2').replace(/[–\-\s’']/g,'').replace(/\.$/,'')}
 function matches(x,a){return a.split(/[\/;]/).some(y=>[y,y.replace(/\([^)]*\)/g,''),y.replace(/[()]/g,'')].some(z=>norm(z)===norm(x)))}

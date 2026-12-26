@@ -42,7 +42,10 @@ function progress(){
  $('score').textContent='★ '+bank.reduce((a,t)=>a+count(t),0);
  $('route').textContent=count(test)+'/40 câu đúng　·　Mê cung ⌄';
  $('trail').replaceChildren();test.rounds.forEach((r,j)=>{if(r.part===round.part){
- let b=btn(r.title,()=>{queue=null;go(ti,j)},j===qi?'on':done(test,r)?'done':'');if(r.a.length>1)b.style.width='auto',b.style.padding='0 9px';$('trail').append(b)}})
+ let b=btn(r.title,()=>{queue=null;go(ti,j)},j===qi?'on':done(test,r)?'done':'');if(r.a.length>1)b.classList.add('grouped');$('trail').append(b)}})
+ const path=$('trail'),active=path.querySelector('.on')
+ if(active)path.scrollLeft=active.offsetLeft-(path.clientWidth-active.offsetWidth)/2
+
 }
 function page(n){
  pg=n;$('book').replaceChildren();$('pages').replaceChildren();
