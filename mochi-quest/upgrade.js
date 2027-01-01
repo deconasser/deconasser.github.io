@@ -2,7 +2,7 @@
 const read=!!document.querySelector('.reader'),mode=read?'R':'L'
 const cache='mochi-upgrade-v1'
 const saved=()=>JSON.parse(localStorage.getItem(cache)||'{}')
-const deckButton=btn('✨ Nâng cấp từ vựng',()=>start())
+const deckButton=btn('✨ Nâng cấp từ vựng',()=>{undo=null;start()})
 deckButton.id='upgrade'
 document.querySelector('.journey').append(deckButton)
 function source(k,part,n){
@@ -35,15 +35,82 @@ function shuffle(items){
  if(a.length>1&&a[0].w===previous)[a[0],a[1]]=[a[1],a[0]]
  return a
 }
-function start(group='all',focus=''){
+const day=86400000,minute=60000
+const limitKey=cache+'-limit'
+let undo=null,skipped=new Set(),boundary=0
+const today=()=>new Date().setHours(0,0,0,0)
+const limit=()=>Number(localStorage.getItem(limitKey)||20)
+const waiting=t=>{
+ const m=Math.ceil((t-Date.now())/minute)
+ return m<=0?'đến hạn':m<60?m+' phút':new Date(t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})
+}
+function groups(state){
+ const pool=wordCatalog.groups[collection].filter(x=>!['C1','C2'].includes(choice)||x.level===choice)
+ const now=Date.now(),start=today()
+ const used=Object.values(state).filter(h=>h.first>=start).length
+ const due=[],fresh=[],later=[]
+ for(const x of pool){
+  const h=state[x.w]
+  if(!h?.due)fresh.push(x)
+  else if(h.due<=now)due.push(x)
+  else later.push(x)
+ }
+ const byTime=(a,b)=>state[a.w].due-state[b.w].due
+ due.sort(byTime);later.sort(byTime)
+ return {due,fresh,later,used,left:Math.max(0,limit()-used)}
+}
+function start(group='all',focus='',keep=false){
  choice=group
- const state=saved()
- const items=wordCatalog.groups[collection].filter(x=>group==='all'||group===x.level||group==='due'&&state[x.w]?.due<=Date.now())
- stack=shuffle(items);index=0
- const first=stack.findIndex(x=>x.w===focus)
- if(first>0)[stack[0],stack[first]]=[stack[first],stack[0]]
+ if(!keep)skipped.clear()
+ const {due,fresh,left}=groups(saved())
+ const available=x=>!skipped.has(x.w)
+ stack=[...due.filter(available),...choice==='due'?[]:shuffle(fresh.filter(available)).slice(0,left)]
+ index=0
+ const target=focus&&wordCatalog.groups[collection].find(x=>x.w===focus)
+ if(target&&(saved()[target.w]||left))stack=[target,...stack.filter(x=>x!==target)]
  draw()
 }
+function schedule(h){
+ const d=h?.days||[0,1,3,7,14][h?.step||0]||0
+ const learned=d>0&&!h?.learning
+ const good=learned?Math.max(3,Math.round(d*2.4)):Math.max(1,Math.round(d*.5))
+ return [
+  ['Quên',minute,0],
+  ['Khó',learned?Math.ceil(d*1.2)*day:6*minute,1],
+  ['Nhớ',!learned&&h?.learning!==3?10*minute:good*day,2],
+  ['Dễ',Math.max(4,good+1,Math.round(d*3.3))*day,2]
+ ].map(([label,ms,stage])=>{
+  ms=Math.min(ms,365*day)
+  return {label,ms,stage,interval:ms<day?ms/minute+' phút':ms/day+' ngày'}
+ })
+}
+function notify(){
+ nextNotice=Math.min(...Object.values(records).map(h=>h.due).filter(t=>t>Date.now()),Infinity)
+ const n=wordCatalog.groups.all.filter(x=>records[x.w]?.due<=Date.now()).length
+ deckButton.textContent='✨ Nâng cấp từ vựng'+(n?' · Ôn '+n:'')
+}
+let records=saved(),nextNotice=0
+notify()
+setInterval(()=>{
+ const now=Date.now()
+ const panel=root.querySelector('.upgradePanel')
+ if(panel&&modal.open){
+  const timer=panel.querySelector('.srsTime')
+  if(timer)timer.textContent=waiting(+timer.dataset.time)
+  if(now>=boundary){
+   if(!stack.length)start(choice,'',true)
+   else{
+    const b=panel.querySelector('.srsReminder')
+    b.hidden=false
+    boundary=Infinity
+   }
+  }
+ }
+ if(now>=nextNotice)notify()
+},1000)
+window.addEventListener('storage',e=>{
+ if(e.key===cache||e.key===limitKey){records=saved();notify();boundary=0}
+})
 function draw(){
  show('Nâng cấp từ vựng')
  opened=false
@@ -53,8 +120,8 @@ function draw(){
  const filter=node('select','deckFilter')
  filter.setAttribute('aria-label','Bộ thẻ')
  const set=wordCatalog.groups[collection]
- const state=saved(),due=set.filter(x=>state[x.w]?.due<=Date.now()).length
- for(const [v,t]of [['all','C1 + C2 · '+set.length],...['C1','C2'].map(l=>[l,l+' · '+set.filter(x=>x.level===l).length]),['due','Đến hạn · '+due]])filter.add(new Option(t,v))
+ const state=saved(),g=groups(state),due=g.due.length
+ for(const [v,t]of [['all','Hôm nay'],...['C1','C2'].map(l=>[l,l]),['due','Đến hạn · '+due]])filter.add(new Option(t,v))
  filter.value=choice;filter.onchange=()=>start(filter.value)
  const scope=node('select','deckSource')
  scope.setAttribute('aria-label','Nguồn từ')
@@ -63,18 +130,63 @@ function draw(){
  tools.classList.add('deckPicker')
  tools.append(scope,filter,btn('↻ Xáo lại',()=>start(choice)))
  panel.append(tools)
- if(collection==='all'&&choice==='all'&&index===0){
-  const offer=btn('✦  Học '+wordCatalog.groups.new.length+' từ mới trong đề mẫu  →',()=>{collection='new';start()},'deckNew')
-  panel.append(offer)
+ const row=node('div','srsRow')
+ const summary=node('details','srsSchedule')
+ const next=g.later[0]
+ const midnight=new Date().setHours(24,0,0,0)
+ boundary=Math.min(midnight,next?state[next.w].due:Infinity)
+ const caption=node('summary','','Đã học '+(due+g.later.length)+' · Chờ ôn '+g.later.length)
+ if(next){
+  const time=node('span','srsTime',waiting(state[next.w].due))
+  time.dataset.time=state[next.w].due
+  caption.append(' · Lần tới ',time)
  }
+ summary.append(caption)
+ summary.ontoggle=()=>{
+  if(!summary.open||summary.children.length>1)return
+  const list=node('div','srsList')
+  for(const x of [...g.due,...g.later]){
+   const item=node('div','')
+   item.append(node('strong','',x.w),node('span','',waiting(state[x.w].due)))
+   list.append(item)
+  }
+  summary.append(list)
+ }
+ const cap=node('select','')
+ cap.setAttribute('aria-label','Số từ mới mỗi ngày')
+ for(const n of [0,5,10,15,20,30,50,100])cap.add(new Option(n+' từ mới/ngày',n))
+ cap.value=limit()
+ cap.onchange=()=>{localStorage.setItem(limitKey,cap.value);start(choice)}
+ row.append(node('b','','Ôn ngay '+due),node('b','','Mới '+Math.min(g.left,g.fresh.length)),cap)
+ const reminder=btn('Có thay đổi · Cập nhật lượt học',()=>start(choice),'deckNew srsReminder')
+ reminder.hidden=true
+ panel.append(row,summary,reminder)
+ const status=node('div','srsStatus')
+ status.append(node('span','','Chưa học '+g.fresh.length+' · Hôm nay đã thêm '+g.used))
+ if(undo){
+  const u=undo
+  status.append(btn('↶ Hoàn tác',()=>{
+   const st=saved()
+   if(st[u.w]?.due===u.due){
+    if(u.old)st[u.w]=u.old
+    else delete st[u.w]
+    localStorage.setItem(cache,JSON.stringify(st));records=st;notify()
+   }
+   undo=null;start(choice,u.w)
+  }))
+ }
+ panel.append(status)
  if(index>=stack.length){
-  panel.append(node('h3','deckEnd',index?'Đã học hết lượt này!':choice==='due'?'Chưa có từ đến hạn.':'Không có từ ở cấp độ này.'),btn('Xáo tất cả',()=>start(),'primary'))
+  panel.append(node('h3','deckEnd',skipped.size?'Đã hết lượt này':choice==='due'?'Chưa có từ đến hạn':g.fresh.length?'Đã đủ mục tiêu hôm nay!':'Đã hết thẻ cần học!'))
+  if(next)panel.append(node('p','','Thẻ tiếp theo sẽ tự hiện khi đến hạn nếu bạn giữ cửa sổ này mở.'))
+  if(skipped.size)panel.append(btn('Xem lại từ bỏ qua',()=>start(choice)))
+  if(choice!=='all')panel.append(btn('Về hôm nay',()=>start()))
   return
  }
  const x=stack[index];previous=x.w
  const meter=node('div','deckMeter')
- const progress=node('progress','');progress.max=stack.length;progress.value=index+1
- meter.append(progress,node('span','',(index+1)+' / '+stack.length))
+ const progress=node('progress','');progress.max=stack.length+g.used;progress.value=g.used
+ meter.append(progress,node('span','',(state[x.w]?'Ôn tập':'Từ mới')+' · Còn '+stack.length+' thẻ'))
  const card=btn('',reveal,'pictureCard')
  card.dataset.level=x.level
  const art=node('div','art')
@@ -94,18 +206,20 @@ function draw(){
   const utterance=new SpeechSynthesisUtterance(x.w);utterance.lang='en-GB';utterance.rate=.86
   speechSynthesis.speak(utterance)
  })
- const skip=btn('Bỏ qua →',()=>{index++;draw()})
+ const skip=btn('Bỏ qua →',()=>{skipped.add(x.w);start(choice,'',true)})
  actions.append(btn('Lật thẻ',reveal,'primary'),skip)
  const lower=node('div','deckTools')
- const prev=btn('← Từ trước',()=>{index--;draw()});prev.disabled=!index
- lower.append(prev)
  if(window.speechSynthesis)lower.append(soundBtn)
  panel.append(meter,card,back,actions,lower)
- function rate(ok){
-  const all=saved(),step=all[x.w]?.step||0
-  all[x.w]={step:ok?Math.min(4,step+1):0,due:Date.now()+(ok?[1,3,7,14,30][step]*86400000:600000)}
+ function rate({ms,stage}){
+  const all=saved(),old=all[x.w],now=Date.now()
+  if(old?.due!==state[x.w]?.due||(!old&&groups(all).left===0)){start(choice);return}
+  const due=now+ms
+  all[x.w]={first:old?old.first||0:now,due,learning:ms<day?stage+1:0,
+   days:ms>=day?ms/day:old?.days||[0,1,3,7,14][old?.step||0]||0}
   localStorage.setItem(cache,JSON.stringify(all))
-  index++;draw()
+  undo={w:x.w,old,due};records=all;notify()
+  start(choice,'',true)
  }
  function reveal(){
   if(opened)return
@@ -116,8 +230,12 @@ function draw(){
    item.append(node('b','',meaning),node('p','',example))
    back.append(item)
   }
-  const days=[1,3,7,14,30][state[x.w]?.step||0]
-  actions.replaceChildren(btn('Chưa nhớ · 10 phút',()=>rate(false)),btn('Đã nhớ · '+days+' ngày',()=>rate(true),'primary'))
+  actions.classList.add('srsGrades')
+  actions.replaceChildren(...schedule(state[x.w]).map(item=>{
+   const b=btn(item.label,()=>rate(item))
+   b.append(node('small','',item.interval))
+   return b
+  }))
   const context=node('details','deckContext')
   const options=node('select','')
   options.setAttribute('aria-label','Vị trí trong đề')
@@ -160,7 +278,7 @@ function draw(){
   panel.insertBefore(context,panel.querySelector('.deckCredit'))
  }
  const info=node('details','deckCredit')
- info.innerHTML='<summary>Lịch ôn và nguồn</summary>Chọn Đã nhớ để ôn sau 1, 3, 7, 14 và 30 ngày. Lọc Đến hạn để ôn. Điểm nhớ được lưu riêng với Sổ từ. Cấp độ tham khảo theo từ, có thể khác theo nghĩa. Ví dụ học được soạn riêng. Trích đoạn từ 8 Vol có thể có lỗi nhận dạng chữ. Mục Cambridge IELTS chỉ gồm các bản trích sách đánh số. Reading mẫu và Listening mẫu còn có bài tập từ Cambridge English, The Official Cambridge Guide và IELTS.org. Câu hỏi Listening có thể chứa phương án gây nhiễu. Chọn Lời thoại để học từ nghe thấy trong bản thu hoặc transcript. Nhãn C1 và C2 đối chiếu theo các danh sách dưới đây.<br><a href="https://github.com/tyypgzl/Oxford-5000-words" target="_blank" rel="noopener">Oxford 5000</a> · <a href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noopener">Octanove</a> · Hình <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji © Twitter và cộng tác viên</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'
+ info.innerHTML='<summary>Lịch ôn và nguồn</summary>Ôn thẻ đến hạn trước. Chọn Nhớ hai lần để chuyển từ 10 phút sang 1 ngày. Giới hạn từ mới dùng chung mọi bộ, đặt lại lúc nửa đêm. Tiến độ lưu trên trình duyệt này. Điểm nhớ được lưu riêng với Sổ từ. Cấp độ tham khảo theo từ, có thể khác theo nghĩa. Ví dụ học được soạn riêng. Trích đoạn từ 8 Vol có thể có lỗi nhận dạng chữ. Mục Cambridge IELTS chỉ gồm các bản trích sách đánh số. Reading mẫu và Listening mẫu còn có bài tập từ Cambridge English, The Official Cambridge Guide và IELTS.org. Câu hỏi Listening có thể chứa phương án gây nhiễu. Chọn Lời thoại để học từ nghe thấy trong bản thu hoặc transcript. Nhãn C1 và C2 đối chiếu theo các danh sách dưới đây.<br><a href="https://github.com/tyypgzl/Oxford-5000-words" target="_blank" rel="noopener">Oxford 5000</a> · <a href="https://github.com/openlanguageprofiles/olp-en-cefrj" target="_blank" rel="noopener">Octanove</a> · Hình <a href="https://github.com/jdecked/twemoji" target="_blank" rel="noopener">Twemoji © Twitter và cộng tác viên</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>'
  panel.append(info)
 }
 if(location.hash==='#upgrade')start(['C1','C2'].includes(query.get('level'))?query.get('level'):'all',query.get('word'))

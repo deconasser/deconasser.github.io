@@ -53,3 +53,19 @@
  .deckTools.deckPicker select{max-width:100%}
  .deckNew{font-size:13px}
 }
+
+.srsRow,.srsStatus,.srsList div{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px;margin:9px 0}
+.srsRow b{padding:6px 9px;border-radius:10px;background:#fff0df;color:#9b4a0b}
+.srsRow b+b{background:#def9ed;color:#116553}
+.srsRow select,.srsStatus button{font-size:13px;padding:6px}
+.srsSchedule{background:#f2efff;color:#5238a4;padding:9px 12px;border-radius:12px;font-size:14px}
+.srsSchedule summary{cursor:pointer;font-weight:700}
+.srsList{max-height:170px;overflow:auto}
+.srsStatus{color:#655d80}
+.deckActions.srsGrades{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.srsGrades button{padding:8px 1px;background:#ffebe9;color:#aa343a}
+.srsGrades button:nth-child(2){background:#fff2cc;color:#845414}
+.srsGrades button:nth-child(3){background:#d6f9ed;color:#086b56}
+.srsGrades button:nth-child(4){background:#eae7ff;color:#5237bb}
+.srsGrades small{display:block;font-size:12px;color:inherit;margin-top:3px}
+.srsReminder[hidden]{display:none}
