@@ -202,7 +202,7 @@ function draw(){
  const soundBtn=btn('🔊 Đọc từ',()=>{
   if(!window.speechSynthesis)return
   speechSynthesis.cancel()
-  const utterance=new SpeechSynthesisUtterance(x.w);utterance.lang='en-GB';utterance.rate=.86
+  const utterance=new SpeechSynthesisUtterance(x.w);utterance.lang='en-US';utterance.rate=.86
   speechSynthesis.speak(utterance)
  })
  const skip=btn('Bỏ qua →',()=>{skipped.add(x.w);start(choice,'',true)})
@@ -237,7 +237,17 @@ function draw(){
   if(hint)item.append(node('p','',hint))
 
   if(x.note)item.append(node('p','',x.note))
-  if(x.example)item.append(node('p','',x.example))
+  const usage=node('p','wordUsage','Ngữ cảnh · '+x.context)
+  usage.style.cssText='font-size:13px;font-weight:700;color:#6848ad;margin-top:8px'
+  const line=node('p','wordSentence')
+  line.lang='en'
+  const at=x.example.toLowerCase().indexOf(x.w.toLowerCase())
+  if(at<0)line.textContent=x.example
+  else{
+   const end=at+x.w.length
+   line.append(x.example.slice(0,at),node('strong','',x.example.slice(at,end)),x.example.slice(end))
+  }
+  item.append(usage,line)
   back.append(item)
   actions.classList.add('srsGrades')
   actions.replaceChildren(...schedule(state[x.w]).map(item=>{
@@ -247,7 +257,7 @@ function draw(){
   }))
  }
  const info=node('details','deckCredit')
- info.innerHTML='<summary>Lịch ôn và nguồn</summary>Ôn thẻ đến hạn trước. Chọn Nhớ hai lần để chuyển từ 10 phút sang 1 ngày. Giới hạn từ mới dùng chung mọi bộ, đặt lại lúc nửa đêm. Tiến độ lưu trên trình duyệt này. Điểm nhớ được lưu riêng với Sổ từ. Mochi điều chỉnh khoảng ôn riêng từng từ theo các lần chọn Quên, Khó, Nhớ và Dễ. Nguồn thẻ · IETLS 8-9.apkg. Phiên âm và ví dụ hiển thị khi có trong thẻ gốc.'
+ info.innerHTML='<summary>Lịch ôn và nguồn</summary>Ôn thẻ đến hạn trước. Chọn Nhớ hai lần để chuyển từ 10 phút sang 1 ngày. Giới hạn từ mới dùng chung mọi bộ, đặt lại lúc nửa đêm. Tiến độ lưu trên trình duyệt này. Điểm nhớ được lưu riêng với Sổ từ. Mochi điều chỉnh khoảng ôn riêng từng từ theo các lần chọn Quên, Khó, Nhớ và Dễ. Nguồn thẻ · IETLS 8-9.apkg. Mochi bổ sung phiên âm, ngữ cảnh và câu ví dụ. Mỗi câu minh họa một cách dùng của từ.'
  panel.append(info)
 }
 if(location.hash==='#upgrade')start('all',query.get('word'))
