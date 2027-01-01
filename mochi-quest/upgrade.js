@@ -54,7 +54,11 @@ function start(group='all',focus='',keep=false){
  stack=[...due.filter(available),...choice==='due'?[]:shuffle(fresh.filter(available)).slice(0,left)]
  index=0
  const target=focus&&wordCatalog.groups[collection].find(x=>x.w===focus)
- if(target&&(saved()[target.w]||left))stack=[target,...stack.filter(x=>x!==target)]
+ if(target&&(saved()[target.w]||left)){
+  const rest=stack.filter(x=>x!==target)
+  if(!saved()[target.w]&&rest.length===stack.length&&rest.length>due.filter(available).length)rest.pop()
+  stack=[target,...rest]
+ }
  draw()
 }
 function schedule(h){
