@@ -1,6 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const svg = (id,cls='') => '<svg class="'+cls+'" aria-hidden="true"><use href="#'+id+'"/></svg>';
+const keys=w=>w.toLowerCase().replace(/[^a-z]/g,'');
 const meaning = x => x.meanings[0][0];
 const sample = a => a[Math.floor(Math.random()*a.length)];
 function shuffle(list){
@@ -21,7 +22,7 @@ for(const box of document.querySelectorAll('.sky,.cosmos')){
   box.lastElementChild.style.cssText='left:'+(2+i*37%96)+'%;top:'+(3+i*29%90)+'%;width:'+(i%4===0?19:5+i%7)+'px;animation-delay:-'+(i*.43)+'s';
  }
 }
-const key='mochi-arcade-v1';
+const key='mochi-arcade-ielts89-v1';
 let memory,blocked=false;
 function state(){
  try{if(!blocked)memory=JSON.parse(localStorage.getItem(key)||'null')}catch{blocked=true}
@@ -72,7 +73,7 @@ function deck(pool){
   const missing=state().miss;
   return items.filter(x=>missing.includes(x.w));
  }
- return pool==='all'?items.slice():items.filter(x=>x.level===pool);
+ return pool==='all'?items.slice():items.filter(x=>/[ -]/.test(x.w)===(pool==='phrases'));
 }
 function recordKey(mode){
  return [mode,$('pool').value,$('difficulty').value,+(mode==='air'?$('recall'):$('reverse')).checked].join('.')+(collection.value==='all'?'':'.'+collection.value);
@@ -80,8 +81,8 @@ function recordKey(mode){
 function prefs(){
  const s=state(),n=deck($('pool').value).length;
  const small=n<12;
- const level=$('pool').value;
- document.querySelector('.lesson a').href='index.html?deck='+collection.value+(['C1','C2'].includes(level)?'&level='+level:'')+'#upgrade';
+
+ document.querySelector('.lesson a').href='index.html?deck='+collection.value+'#upgrade';
  $('fly').firstChild.textContent=small?'Cất cánh · '+n+' từ ':'Cất cánh ';
  $('duel').firstChild.textContent=small?'Vào đấu trường · '+Math.min(8,n)+' từ ':'Vào đấu trường ';
  $('count').textContent=n+' từ trong bộ';
@@ -105,7 +106,7 @@ function lobby(){
  show('lobby');
  const last=$('pool').value,miss=deck('miss');
  $('pool').replaceChildren();
- for(const [k,name] of [['all','C1 + C2'],['C1','C1'],['C2','C2'],['miss','Cần ôn']]){
+ for(const [k,name] of [['all','Tất cả'],['words','Từ đơn'],['phrases','Cụm từ'],['miss','Cần ôn']]){
   const n=deck(k).length,opt=new Option(name+' · '+n,k);
   opt.disabled=!n;$('pool').add(opt);
  }
@@ -211,7 +212,7 @@ function question(){
  g.elapsed=0;g.waiting=false;g.locked=false;
  $('prompt').textContent=reverse?meaning(x):x.w;
  $('stage').textContent='Câu '+(g.history.length+1)+' / '+g.list.length;
- $('points').textContent=x.level+' · '+(reverse?'VI → EN':'EN → VI');
+ $('points').textContent=("Bài "+x.unit)+' · '+(reverse?'VI → EN':'EN → VI');
  $('you').textContent=g.score;$('cpu').textContent=g.bot;
  $('race').textContent='Bơ đang suy nghĩ…';
  $('feedback').textContent='Chọn đáp án hoặc nhấn phím 1 – 4.';
@@ -254,7 +255,7 @@ function answer(i){
   }
  });
  $('race').textContent=(ok?'Chính xác!':i<0?'Hết giờ!':'Chưa đúng')+' · Bạn +'+yours+'   ·   Bơ +'+theirs+' ('+(g.botAt/1000).toFixed(1)+'s)';
- $('feedback').textContent=g.x.w+' — '+meaning(g.x)+' · '+g.x.meanings[0][1];
+ $('feedback').textContent=g.x.w+' — '+meaning(g.x)+(g.x.example?' · '+g.x.example:'');
  $('next').textContent=g.history.length===g.list.length?'Kết quả →':'Tiếp →';
  $('next').hidden=false;$('next').focus({preventScroll:true});
 }
@@ -296,19 +297,20 @@ function spawn(){
 }
 function refreshAim(){
  const g=game,raw=$('type').value;
- const item=g.sky.find(t=>t.x.w.startsWith(raw));
- const selected=item||g.sky.find(t=>t.x.w[0]===raw[0])||g.sky[0];
+ const item=g.sky.find(t=>keys(t.x.w).startsWith(raw));
+ const selected=item||g.sky.find(t=>keys(t.x.w)[0]===raw[0])||g.sky[0];
  g.aim=selected;
  const invalid=!!raw&&!item;
  $('type').classList.toggle('invalid',invalid);
  if(invalid)$('tip').textContent='Kiểm tra lại chữ màu đỏ. Dùng Backspace để sửa.';
  else if($('tip').textContent.includes('Backspace'))$('tip').textContent='Gõ đủ từ, Mochi tự bắn.';
- $('hint').textContent=selected?selected.x.level+' · '+meaning(selected.x):'';
+ $('hint').textContent=selected?("Bài "+selected.x.unit)+' · '+meaning(selected.x):'';
  $('reveal').disabled=!selected||selected.assisted;
  $('reveal').textContent=g.blind?'Hiện từ':'Gợi ý';
  $('ship').style.left=(selected?selected.lane:50)+'%';
  for(const t of g.sky){
-  const w=t.x.w,chars=t===item?raw.length:0;
+  const w=t.x.w;let chars=0;
+  if(t===item&&raw)while(chars<w.length&&keys(w.slice(0,chars)).length<raw.length)chars++;
   t.node.classList.toggle('aim',selected===t);
   const display=g.blind&&!t.assisted?w.slice(0,1)+'·'.repeat(w.length-1):w;
   if(chars>t.letters&&chars<w.length)shoot(t,false);
@@ -384,9 +386,9 @@ function typed(){
  const g=game;
  if(!g||g.finished||g.paused||g.endAt||g.mode!=='air')return;
  const input=$('type');
- input.value=input.value.toLowerCase().replace(/[^a-z]/g,'');
+ input.value=keys(input.value);
  refreshAim();
- if(g.aim&&g.aim.x.w===input.value)resolveTarget(g.aim,true);
+ if(g.aim&&keys(g.aim.x.w)===input.value)resolveTarget(g.aim,true);
 }
 $('type').oninput=e=>{if(!e.isComposing)typed()};
 $('type').oncompositionend=typed;
@@ -394,7 +396,7 @@ $('reveal').onclick=()=>{
  const t=game.aim;
  if(t&&!game.paused){
   t.assisted=true;
-  $('tip').textContent=t.x.meanings[0][1]+' · Gợi ý +40 điểm nếu gõ đúng';
+  $('tip').textContent=(t.x.example||meaning(t.x))+' · Gợi ý +40 điểm nếu gõ đúng';
   refreshAim();$('type').focus({preventScroll:true});
  }
 };
