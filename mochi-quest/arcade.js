@@ -82,7 +82,7 @@ function prefs(){
  const s=state(),n=deck($('pool').value).length;
  const small=n<12;
 
- document.querySelector('.lesson a').href='index.html?deck='+collection.value+'#upgrade';
+ document.querySelector('.lesson a').href='vocabulary.html?deck='+collection.value+'#upgrade';
  $('fly').firstChild.textContent=small?'Cất cánh · '+n+' từ ':'Cất cánh ';
  $('duel').firstChild.textContent=small?'Vào đấu trường · '+Math.min(8,n)+' từ ':'Vào đấu trường ';
  $('count').textContent=n+' từ trong bộ';
@@ -97,7 +97,7 @@ function wordList(host,items){
   const row=document.createElement('div'),name=document.createElement('b'),desc=document.createElement('span'),example=document.createElement('i');
   row.className=ok?'correct':'missed';name.textContent=(ok?'✓ ':'↻ ')+x.w+' · '+x.level;
   const link=document.createElement('a');
-  link.href='index.html?deck='+collection.value+'&word='+encodeURIComponent(x.w)+'#upgrade';
+  link.href='vocabulary.html?deck='+collection.value+'&word='+encodeURIComponent(x.w)+'#upgrade';
   link.textContent=name.textContent+' ↗';link.title='Mở thẻ từ '+x.w;name.replaceChildren(link);
   desc.textContent=meaning(x);example.textContent=x.meanings[0][1];row.append(name,desc,example);host.append(row);
  }

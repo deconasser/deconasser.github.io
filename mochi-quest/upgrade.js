@@ -4,12 +4,57 @@ const illustrations={"tort":"⚖","compiler":"💻","bursary":"🎓","hefty":"�
 const vectors=new Set(["⌛", "⏳", "⏸", "☠", "♻", "⚓", "⚔", "⚖", "⚙", "⚠", "⚡", "✅", "✨", "❓", "➕", "➡", "🌀", "🌄", "🌅", "🌉", "🌊", "🌋", "🌌", "🌍", "🌎", "🌐", "🌙", "🌟", "🌡", "🌤", "🌫", "🌬", "🌱", "🌲", "🌳", "🌾", "🌿", "🍂", "🍃", "🎁", "🎈", "🎓", "🎟", "🎤", "🎨", "🎫", "🎬", "🎭", "🎯", "🎲", "🏅", "🏆", "🏋", "🏔", "🏚", "🏛", "🏝", "🏞", "🏠", "🏢", "🏨", "🏪", "🏭", "🏰", "🏺", "🐇", "🐋", "🐍", "🐣", "🐺", "🐾", "👀", "👁", "👑", "👥", "💉", "💊", "💎", "💡", "💥", "💦", "💧", "💨", "💪", "💬", "💭", "💰", "💵", "💸", "💻", "💼", "📄", "📅", "📈", "📉", "📊", "📋", "📌", "📏", "📐", "📑", "📖", "📚", "📜", "📝", "📡", "📢", "📣", "📦", "📨", "🔀", "🔁", "🔄", "🔊", "🔋", "🔍", "🔐", "🔑", "🔒", "🔓", "🔗", "🔢", "🔧", "🔨", "🔬", "🔭", "🕳", "🕵", "🖥", "🗑", "🗣", "🗳", "🗺", "😟", "😣", "🙈", "🙋", "🚀", "🚜", "🚢", "🚧", "🚨", "🛟", "🛠", "🛡", "🤖", "🤝", "🤨", "🤯", "🤲", "🥇", "🥚", "🦅", "🦉", "🦋", "🦠", "🦴", "🧊", "🧗", "🧘", "🧠", "🧩", "🧪", "🧬", "🧮", "🧱", "🧵", "🧶", "🧹", "🧽", "🩺", "🪞", "🪨", "🫁"])
 const cache='mochi-upgrade-ielts89-v1'
 const saved=()=>JSON.parse(localStorage.getItem(cache)||'{}')
-const deckButton=btn('✨ Nâng cấp từ vựng',()=>{undo=null;start()})
-deckButton.id='upgrade'
-document.querySelector('.journey').append(deckButton)
+const $=id=>document.getElementById(id)
+function btn(label,action,cls=''){
+ const b=node('button',cls,label);b.type='button';b.onclick=action;return b
+}
+const engine=FSRS.fsrs({request_retention:.9,learning_steps:['1m','10m'],relearning_steps:['10m'],enable_fuzz:false})
 const query=new URLSearchParams(location.search)
 const root=$('body')
-let collection=wordCatalog.initial
+const catalog=wordCatalog.groups
+const rareSets={rare:rareWords,ultra:rareWords.filter(x=>x.zipf<=2.8),novel:rareWords.filter(x=>x.icon),cam:rareWords.filter(w=>w.refs.some(r=>r.startsWith('C'))),reading:rareWords.filter(w=>w.refs.some(r=>r.startsWith('R'))),listening:rareWords.filter(w=>w.refs.some(r=>r.startsWith('L')))}
+Object.assign(catalog,rareSets)
+const byName=new Map([...lexicon,...rareWords].map(x=>[x.w,x]))
+let collection=Object.hasOwn(catalog,query.get('deck'))?query.get('deck'):query.get('word')?'all':localStorage.getItem('mochi-active-deck')||'rare'
+if(!Object.hasOwn(catalog,collection))collection='rare'
+const rareIndex=new Set(rareWords.map(x=>x.w))
+const names={ultra:'Hiếm nhất',novel:'Ngoài bộ Anki',rare:'Từ hiếm · Tất cả',cam:'Cambridge 12–21',reading:'Reading · 8 Vol',listening:'Listening · 8 Vol'}
+function label(ref){
+ const [k,t,p,extra]=ref.slice(1).split('.')
+ if(ref[0]==='C')return 'Cam '+k+' · Test '+t+' · Passage '+p
+ return (ref[0]==='R'?'Reading':'Listening')+' Vol '+k+' · Đề '+t+(ref[0]==='R'?' · Passage '+p:' · Part '+p+' · Câu '+extra)
+}
+function learned(h){return h?.card?h.card.state===2:!!h?.days&&!h.learning}
+function journal(){
+ const state=saved(),now=Date.now()
+ const all=Object.entries(state).filter(([w,h])=>byName.has(w)&&h.due)
+ const due=all.filter(([w,h])=>h.due<=now)
+ const known=all.filter(([w,h])=>learned(h))
+ $('reviewCount').textContent=known.length
+ $('studyCount').textContent=all.length-known.length
+ $('dueCount').textContent=due.length
+ const visible=({'known':known,'due':due,'all':all,'study':all.filter(([w,h])=>!learned(h))})[$('archive').value]
+ const term=$('search').value.toLowerCase().trim()
+ const list=$('historyList')
+ list.replaceChildren()
+ for(const [w,h] of visible.sort((a,b)=>a[1].due-b[1].due)){
+  const x=byName.get(w)
+  if(![w,x.vi].join(' ').toLowerCase().includes(term))continue
+  const item=node('details','memoryEntry')
+  const head=node('summary','',w)
+  head.append(node('span','',waiting(h.due)))
+  item.append(head,node('b','',x.vi),node('p','',x.ipa),node('p','',x.example),
+   node('small','', 'Ôn lại '+new Date(h.due).toLocaleString('vi-VN')))
+  list.append(item)
+ }
+ if(!list.children.length)list.append(node('p','empty',term?'Không tìm thấy từ này.':'Chưa có thẻ trong mục này.'))
+}
+$('search').oninput=$('archive').onchange=journal
+for(const button of document.querySelectorAll('[data-list]'))button.onclick=()=>{
+ $('archive').value=button.dataset.list;$('search').value='';journal()
+ $('historyList').scrollIntoView({block:'nearest'})
+}
+
 let stack=[],index=0,choice='all',opened=false,previous=''
 function node(tag,cls,txt){
  const el=document.createElement(tag);el.className=cls
@@ -36,7 +81,7 @@ const waiting=t=>{
 function groups(state){
  const pool=wordCatalog.groups[collection]
  const now=Date.now(),start=today()
- const used=Object.values(state).filter(h=>h.first>=start).length
+ const used=Object.entries(state).filter(([w,h])=>h.first>=start&&(h.pack|| (rareIndex.has(w)?'rare':'legacy'))===(rareSets[collection]?'rare':'legacy')).length
  const due=[],fresh=[],later=[]
  for(const x of pool){
   const h=state[x.w]
@@ -64,38 +109,42 @@ function start(group='all',focus='',keep=false){
  draw()
 }
 function schedule(h){
- const d=h?.days||[0,1,3,7,14][h?.step||0]||0
- const learned=d>0&&!h?.learning
- const ease=h?.ease??2.4
- const good=learned?Math.max(Math.ceil(d*1.2)+1,Math.round(d*ease)):Math.max(1,Math.round(d*.4))
- return [
-  ['Quên',minute,0],
-  ['Khó',learned?Math.ceil(d*1.2)*day:6*minute,1],
-  ['Nhớ',!learned&&h?.learning!==3?10*minute:good*day,2],
-  ['Dễ',Math.max(4,good+1,Math.round(d*(ease+.9)))*day,2]
- ].map(([label,ms,stage])=>{
-  ms=Math.min(ms,365*day)
-  return {label,ms,stage,interval:ms<day?ms/minute+' phút':ms/day+' ngày'}
+ const now=new Date(Date.now())
+ let model=h?.card
+ if(!model){
+  model=FSRS.createEmptyCard(now)
+  // Legacy records lack a full rating log. Keep their due time and seed a memory estimate.
+  if(h?.due){
+   const days=h.days||0
+   Object.assign(model,{state:h.learning?(days?3:1):2,due:new Date(h.due),
+    stability:Math.max(.2,days),difficulty:Math.max(1,Math.min(10,5+(2.4-(h.ease||2.4))*3)),
+    reps:1,last_review:new Date(Math.min(+now,h.due-(h.learning?minute:days*day))),
+    learning_steps:h.learning===3?1:0,scheduled_days:days})
+  }
+ }
+ const options=engine.repeat(model,now)
+ return ['Quên','Khó','Nhớ','Dễ'].map((label,i)=>{
+  const card=options[i+1].card,ms=+card.due-now
+  return {label,card,rating:i+1,ms,interval:ms<day?Math.round(ms/minute)+' phút':Math.round(ms/day)+' ngày'}
  })
 }
 function notify(){
  nextNotice=Math.min(...Object.values(records).map(h=>h.due).filter(t=>t>Date.now()),Infinity)
- const n=wordCatalog.groups.all.filter(x=>records[x.w]?.due<=Date.now()).length
- deckButton.textContent='✨ Nâng cấp từ vựng'+(n?' · Ôn '+n:'')
+ journal()
 }
 let records=saved(),nextNotice=0
 notify()
 setInterval(()=>{
  const now=Date.now()
  const panel=root.querySelector('.upgradePanel')
- if(panel&&modal.open){
+ if(panel){
   const timer=panel.querySelector('.srsTime')
   if(timer)timer.textContent=waiting(+timer.dataset.time)
   if(now>=boundary){
    if(!stack.length)start(choice,'',true)
    else{
     const b=panel.querySelector('.srsReminder')
-    b.hidden=false
+    b.textContent='Ôn ngay · '+groups(saved()).due.length+' thẻ đến hạn';b.hidden=false
     boundary=Infinity
    }
   }
@@ -106,7 +155,7 @@ window.addEventListener('storage',e=>{
  if(e.key===cache||e.key===limitKey){records=saved();notify();boundary=0}
 })
 function draw(){
- show('Nâng cấp từ vựng')
+ root.replaceChildren()
  opened=false
  const panel=node('section','upgradePanel')
  root.append(panel)
@@ -119,8 +168,11 @@ function draw(){
  filter.value=choice;filter.onchange=()=>start(filter.value)
  const scope=node('select','deckSource')
  scope.setAttribute('aria-label','Nguồn từ')
- wordCatalog.select(scope,collection)
- scope.onchange=()=>{collection=scope.value;start(choice)}
+ for(const [k,rows]of Object.entries(catalog)){
+  scope.add(new Option((names[k]||(k==='all'?'IELTS 8–9 · Bộ cũ':'Bài '+k.slice(1)))+' · '+rows.length,k))
+ }
+ scope.value=collection
+ scope.onchange=()=>{collection=scope.value;const u=new URL(location.href);u.searchParams.delete('word');u.searchParams.set('deck',collection);try{history.replaceState(null,'',u)}catch{};undo=null;localStorage.setItem('mochi-active-deck',collection);start('all')}
  tools.classList.add('deckPicker')
  tools.append(scope,filter,btn('↻ Xáo lại',()=>start(choice)))
  panel.append(tools)
@@ -182,12 +234,13 @@ function draw(){
  const progress=node('progress','');progress.max=stack.length+g.used;progress.value=g.used
  meter.append(progress,node('span','',(state[x.w]?'Ôn tập':'Từ mới')+' · Còn '+stack.length+' thẻ'))
  const card=btn('',reveal,'pictureCard')
- const category=node('span','deckTag','IELTS 8–9 · Bài '+x.unit+' · EN → VI')
+ const prefix={cam:'C',reading:'R',listening:'L'}[collection]
+ const category=node('span','deckTag',x.refs?label(x.refs.find(r=>r.startsWith(prefix))||x.refs[0]):'IELTS 8–9 · Bài '+x.unit+' · EN → VI')
  const word=node('strong','deckWord',x.w)
  word.lang='en'
  const flip=node('span','flipTip','Chạm để xem nghĩa tiếng Việt')
  const art=node('div','art')
- const symbol=illustrations[x.w]||'📖'
+ const symbol=x.icon||illustrations[x.w]||'📖'
  const fallback=()=>art.replaceChildren(node('span','memoryIcon',symbol+'️'))
  art.setAttribute('aria-hidden','true')
  if(vectors.has(symbol)){
@@ -207,17 +260,24 @@ function draw(){
  })
  const skip=btn('Bỏ qua →',()=>{skipped.add(x.w);start(choice,'',true)})
  actions.append(btn('Lật thẻ',reveal,'primary'),skip)
+ if(!state[x.w]){
+  const easy=schedule(null)[3]
+  const known=btn('Đã biết · '+easy.interval,()=>rate(easy))
+  known.title='Đánh dấu Dễ và đưa vào sổ ôn'
+  actions.append(known)
+ }
  const lower=node('div','deckTools')
  if(window.speechSynthesis)lower.append(soundBtn)
  panel.append(meter,card,back,actions,lower)
- function rate({ms,stage,label}){
+ function rate({ms,card,rating}){
   const all=saved(),old=all[x.w],now=Date.now()
   if(old?.due!==state[x.w]?.due||(!old&&groups(all).left===0)){start(choice);return}
   const due=now+ms
-  all[x.w]={first:old?old.first||0:now,due,learning:ms<day?stage+1:0,
-   ease:Math.max(1.35,Math.min(3.1,(old?.ease??2.4)+({'Quên':-.35,'Khó':-.2,'Nhớ':0,'Dễ':.15})[label])),
-   days:ms>=day?ms/day:old?.days||[0,1,3,7,14][old?.step||0]||0}
-  localStorage.setItem(cache,JSON.stringify(all))
+  card.due=new Date(due);card.last_review=new Date(now)
+  all[x.w]={pack:old?.pack||(rareSets[collection]?'rare':'legacy'),first:old?old.first||0:now,due,card,rating}
+  try{localStorage.setItem(cache,JSON.stringify(all))}catch{
+   alert('Trình duyệt không lưu được tiến độ. Thẻ này vẫn chưa được chấm.');return
+  }
   if(query.has('word')){
    const url=new URL(location.href)
    url.searchParams.delete('word')
@@ -248,6 +308,20 @@ function draw(){
    line.append(x.example.slice(0,at),node('strong','',x.example.slice(at,end)),x.example.slice(end))
   }
   item.append(usage,line)
+  if(x.refs){
+   const source=node('details','refs')
+   source.append(node('summary','','Nguồn đối chiếu · '+x.refs.length))
+   for(const r of x.refs){
+    const [b,t]=r.slice(1).split('.')
+    const link=node(r[0]==='C'?'a':'p','',label(r))
+    if(r[0]==='C'){
+     link.href='https://engnovate.com/ielts-reading-tests/cambridge-ielts-'+b+'-academic-reading-test-'+(b==='12'?+t-4:t)+'/'
+     link.target='_blank';link.rel='noopener noreferrer'
+    }
+    source.append(link)
+   }
+   item.append(source)
+  }
   back.append(item)
   actions.classList.add('srsGrades')
   actions.replaceChildren(...schedule(state[x.w]).map(item=>{
@@ -257,8 +331,8 @@ function draw(){
   }))
  }
  const info=node('details','deckCredit')
- info.innerHTML='<summary>Lịch ôn và nguồn</summary>Ôn thẻ đến hạn trước. Chọn Nhớ hai lần để chuyển từ 10 phút sang 1 ngày. Giới hạn từ mới dùng chung mọi bộ, đặt lại lúc nửa đêm. Tiến độ lưu trên trình duyệt này. Điểm nhớ được lưu riêng với Sổ từ. Mochi điều chỉnh khoảng ôn riêng từng từ theo các lần chọn Quên, Khó, Nhớ và Dễ. Nguồn thẻ · IETLS 8-9.apkg. Mochi bổ sung phiên âm, ngữ cảnh và câu ví dụ. Mỗi câu minh họa một cách dùng của từ.'
+ info.innerHTML='<summary>Lịch ôn và nguồn</summary>Bộ Hiếm nhất dùng ngưỡng Zipf ≤ 2,8 của wordfreq. Nút Đã biết chấm Dễ ngay. FSRS · Mục tiêu ghi nhớ 90%. Học từ mới theo bước 1 và 10 phút, học lại sau 10 phút nếu quên thẻ ôn. Các mốc ngày do FSRS tính riêng từng từ. Hạn mức từ mới tách giữa bộ từ hiếm và bộ IELTS 8–9. Lịch lưu trong trình duyệt. Từ hiếm được chọn theo tần suất tiếng Anh và đối chiếu với 8 Vol cùng các bài Cambridge trên Engnovate. Ví dụ được biên soạn cho Mochi. Hình minh họa từ Twemoji (CC BY 4.0) và emoji thiết bị. <a href="https://github.com/jdecked/twemoji">Twemoji</a> · <a href="https://github.com/open-spaced-repetition/ts-fsrs">ts-fsrs</a>'
  panel.append(info)
 }
-if(location.hash==='#upgrade')start('all',query.get('word'))
+start('all',query.get('word'))
 })()

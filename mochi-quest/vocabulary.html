@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nâng cấp từ vựng · Mochi Quest</title>
+<link rel="icon" href="mochi.svg"><link rel="stylesheet" href="part3.css?v=1"><link rel="stylesheet" href="upgrade.css?v=illustrated2">
+<style>
+.top{flex-wrap:wrap}main{max-width:1010px;padding-bottom:45px}
+h1{margin:5px 0 20px}
+.studyGrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:start;gap:22px}
+#body,.notebook,.tip{border:1px solid var(--line);border-radius:26px;background:white;padding:22px;box-shadow:0 9px 25px #31176609;min-width:0}
+.tip{display:flex;align-items:center;margin-bottom:16px;background:linear-gradient(120deg,#382976,#6947be);color:white;gap:13px;padding:19px}
+.tip img{width:76px;animation:float 4s infinite ease-in-out}
+@keyframes float{50%{transform:translateY(-4px) rotate(4deg)}}
+.tip p{color:#f2edff;font-size:14px;margin-top:5px}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
+.counts button{padding:10px 2px;font-size:12px}
+.counts button:nth-child(2){color:#00674f;background:#ddf9ef}
+.counts button:last-child{background:#fff1da;color:#905214}
+.counts strong{display:block;font-size:21px}
+#search,#archive{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:12px;margin:4px 0;font-size:14px}
+#historyList{max-height:355px;overflow:auto}
+.memoryEntry{border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere;font-size:14px}
+.memoryEntry summary{color:var(--purple);margin-bottom:6px}
+.memoryEntry span{float:right;font-size:12px;color:var(--muted);margin:2px 5px}
+.empty{padding:16px 2px;color:var(--muted);font-size:14px}
+.sense p{line-height:1.5}.refs{font-size:13px;color:var(--purple)}.refs a{display:block;padding:4px 0}
+.deckCredit{margin-top:15px;color:var(--muted)}.deckCredit a{text-decoration:underline}
+.deckMeter{justify-content:flex-end}
+#body .deckActions:not(.srsGrades) button{padding-inline:4px}
+#body .deckActions:not(.srsGrades) button:nth-child(3){background:#e0f9ee;color:#10644e}
+#body .deckActions:not(.srsGrades){gap:6px}
+#body .deckActions:not(.srsGrades) button:last-child{flex:1.35}
+@media(max-height:840px) and (min-width:771px){.top{padding:10px 0}h1{font-size:32px;margin-bottom:12px}#body .pictureCard:not(.flipped) .art{height:125px}#body .pictureCard:not(.flipped) .art:before{width:120px}#body{padding:16px}.deckTag{font-size:12px}.pictureCard.flipped .art{height:48px}.flipped .art img{height:45px}.srsRow,.srsStatus{margin:6px 0}.deckActions{margin:10px 0}}.deckMeter progress{max-width:65%}
+.pictureCard .deckWord{text-transform:none}.pictureCard{color:var(--ink)}
+#body .pictureCard:hover{background:#f1edff}
+#body .srsGrades button:hover{box-shadow:0 0 0 2px #a48ee8}
+@media(max-width:770px){.studyGrid{grid-template-columns:1fr}main{max-width:555px}#body,.notebook{padding:15px}.top{justify-content:center}h1{font-size:27px;margin-bottom:14px}.top nav a:last-child{display:block}.tip{margin-top:0}.deckMeter progress{max-width:52%}}
+@media(prefers-reduced-motion:reduce){.tip img{animation:none}}
+</style></head>
+<body><header class="top row"><a class="brand" href="index.html"><img src="mochi.svg" alt="">Mochi Quest</a><nav><a href="index.html">Listening</a><a href="reading.html">Reading</a><a href="game.html">Game</a></nav></header>
+<main><small>MOCHI QUEST　/　FLASHCARDS</small><h1>Nâng cấp từ vựng</h1>
+<div class="studyGrid"><section id="body"></section>
+<aside><div class="tip"><img src="mochi.svg" alt=""><div><b>FSRS · Mục tiêu nhớ 90%</b><p>Thử nhớ nghĩa trước khi lật. Chọn Quên nếu bạn phải xem đáp án mới nhớ ra.</p></div></div>
+<section class="notebook"><h2>Sổ ôn tập</h2>
+<div class="counts"><button data-list="study"><strong id="studyCount"></strong>Đang học</button><button data-list="known"><strong id="reviewCount"></strong>Đã thuộc</button><button data-list="due"><strong id="dueCount"></strong>Đến hạn</button></div>
+<select id="archive" aria-label="Trạng thái"><option value="all">Đã học · Mọi bộ</option><option value="known">Đã thuộc</option><option value="study">Đang học lại hoặc học mới</option><option value="due">Đến hạn ôn</option></select>
+<input type="search" id="search" aria-label="Tìm trong sổ ôn" placeholder="Tìm từ hoặc nghĩa tiếng Việt…"><div id="historyList"></div>
+</section></aside></div></main>
+<script src="fsrs.js"></script><script src="ielts89.js?v=contexts1"></script><script src="rare.js"></script><script src="upgrade.js?v=fsrs1"></script></body></html>
