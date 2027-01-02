@@ -10,13 +10,20 @@ mark{background:#ffe3a3;border-radius:6px;color:#513814;padding:0 4px}form butto
 #topics{display:grid;gap:6px;margin-top:16px}#topics button{display:flex;gap:8px;align-items:center;text-align:left;font-size:14px;padding:9px;background:#f6f5fc}#topics span{margin-left:auto;font-size:12px}
 #list{max-height:540px;overflow:auto}#list p{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}#list button{text-align:left}#freq p,#library input{margin:14px 0}#freq a{color:#6745c7;text-decoration:underline}#freqRows{max-height:385px;overflow:auto;margin-top:10px}#freqRows p{display:grid;grid-template-columns:60px 1fr auto;margin:0;padding:9px;border-bottom:1px solid var(--line)}#retry{color:#a43535}
 @media(max-width:760px){#work{grid-template-columns:1fr}main{padding-inline:12px}.hero{padding:18px 22% 20px 15px}.hero p{font-size:14px}.hero:after{display:none}.hero img{right:3%}section,aside{padding:15px}nav{gap:5px}.hero h1{font-size:clamp(19px,5.7vw,26px)}.bubble{margin-right:0}.mine{margin-left:0}nav button{font-size:13px;padding:9px 8px}.bubble p{font-size:18px}.line{gap:6px}#list p{flex-direction:column}}
+
+.rewrite{padding:16px;border-radius:18px;background:#f5f2ff;margin:16px 0}
+.rewrite textarea{display:block;resize:vertical;font:inherit;width:100%;border:1px solid #cfc6f2;border-radius:12px;padding:12px;margin-top:12px;color:var(--ink)}
+.rewrite textarea:focus{outline:3px solid #8562ee44;border-color:var(--purple)}
+.rewrite .line{justify-content:start}.rewrite button{margin:10px 6px 0 0}
+.comparison:not(:empty){margin-top:14px;border-top:1px solid #dcd5f2;padding-top:12px}
+.comparison p{font-size:19px;margin-top:5px}.correct{color:#07674d}.different{color:#934012}
 </style></head><body><main>
 <header><a href="index.html">Mochi Quest</a><a href="vocabulary.html">Từ vựng</a><a href="part3.html">Lab</a></header>
-<div class="hero"><small>MOCHI　/　US CAMPUS</small><h1>Tiếng Anh du học Mỹ</h1><p>Nghe người đối diện, nói thử câu đáp rồi điền cụm còn thiếu.</p><img src="mochi.svg?v=2" alt=""></div>
+<div class="hero"><small>MOCHI　/　US CAMPUS</small><h1>Tiếng Anh du học Mỹ</h1><p>Nghe câu hỏi, điền câu đáp rồi viết lại câu hỏi từ trí nhớ.</p><img src="mochi.svg?v=2" alt=""></div>
 <nav><button data-tab="work">Luyện phản xạ</button><button data-tab="library">Sổ tay 144</button><button data-tab="freq">Tần suất 90%</button></nav>
 <div id="work"><section><div class="line"><select id="topic" aria-label="Chủ đề"></select><button id="due"></button></div><div id="status"></div><div id="scene"></div><p id="retry" role="status"></p></section><aside><h3>12 chủ đề đời sống</h3><p class="sub">Số tình huống đã luyện theo chủ đề</p><div id="topics"></div></aside></div>
 <section id="library" hidden><h2>Sổ tay đời sống</h2><input type="search" id="find" placeholder="Tìm bằng tiếng Việt hoặc tiếng Anh…" aria-label="Tìm từ"><div id="list"></div></section>
 <section id="freq" hidden><h2>90% lượt từ trong mẫu nói tiếng Anh Mỹ</h2><p>Mochi đếm được 255.415 lượt từ trong 60 bản ghi thuộc <a href="https://www.linguistics.ucsb.edu/research/santa-barbara-corpus-spoken-american-english">Santa Barbara Corpus</a>. 1.778 dạng từ đứng đầu chiếm khoảng 90% lượt từ. Tính cả từ đệm, giữ dạng rút gọn, không phân biệt hoa thường và không gộp các biến thể.</p><p>Mẫu gồm hội thoại, bài giảng và nhiều kiểu nói khác. Tỷ lệ này không đo mức hiểu câu chuyện và không đại diện cho mọi người Mỹ. Bộ 144 tình huống do Mochi biên soạn riêng theo nhu cầu sinh viên.</p>
 <p><a href="us-frequency.csv" download>Tải bảng tần suất CSV</a> · <a href="https://americanenglish.state.gov/resources/everyday-conversations-learning-american-english">Hội thoại của Bộ Ngoại giao Mỹ</a></p>
 <input id="lookup" type="search" placeholder="Tra 1.778 dạng từ phổ biến trong mẫu…" aria-label="Tìm trong bảng tần suất"><div id="freqRows"></div></section>
-</main><script src="fsrs.js"></script><script src="us-data.js"></script><script src="usa.js"></script></body></html>
+</main><script src="fsrs.js"></script><script src="us-data.js?v=q1"></script><script src="usa.js?v=q1"></script></body></html>

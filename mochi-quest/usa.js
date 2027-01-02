@@ -43,10 +43,10 @@ function draw(chosen){
  }
  const [i,w,vi,q,r]=card
  const a=add(box,'div','','bubble'),h=add(a,'div','','line')
- add(h,'small','NGƯỜI ĐỐI DIỆN')
+ add(h,'small','01 · NGHE CÂU HỎI')
  button(h,'▶ Nghe',()=>speak(q));button(h,'0.7×',()=>speak(q,.7))
  const question=add(a,'p',q);question.lang='en'
- button(box,'Ẩn lời thoại',e=>{question.hidden=!question.hidden;e.currentTarget.textContent=question.hidden?'Hiện lời thoại':'Ẩn lời thoại'})
+ const toggle=button(box,'Ẩn lời thoại',e=>{question.hidden=!question.hidden;e.currentTarget.textContent=question.hidden?'Hiện lời thoại':'Ẩn lời thoại'})
  const mine=add(box,'div','','bubble mine')
  add(mine,'small','ĐẾN LƯỢT BẠN');const line=add(mine,'p','');line.lang='en'
  const pos=r.toLowerCase().indexOf(w.toLowerCase())
@@ -59,12 +59,50 @@ function draw(chosen){
  const normalize=v=>v.trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ')
  form.onsubmit=e=>{e.preventDefault();if(input.value.trim())finish(normalize(input.value)===normalize(w))}
  function finish(ok){
- form.remove();mark.textContent=r.slice(pos,pos+w.length)
+ form.remove();toggle.remove();question.remove();window.speechSynthesis?.cancel()
+ h.querySelector('small').textContent='02 · NGHE LẠI'
+ mark.textContent=r.slice(pos,pos+w.length)
  add(box,'h3',ok?'✓ Đúng rồi!':input.value.trim()?'Câu mẫu dùng “'+w+'”':'Thử nói theo Mochi nhé')
  const row=add(box,'div','','line')
  button(row,'▶ Nghe câu đáp',()=>speak(r));button(row,'Nghe chậm',()=>speak(r,.7))
- add(box,'p','Đọc lại thành tiếng, sau đó chọn mức nhớ để lưu lịch ôn.','sub')
- const grades=add(box,'div','');grades.id='grades'
+ const task=add(box,'form','','rewrite')
+ add(task,'h3','Viết lại câu hỏi')
+ add(task,'p','Nhớ lại câu hỏi vừa nghe. Bạn có thể nghe chậm nếu cần.','sub')
+ const typed=add(task,'textarea','')
+ typed.id='askAgain';typed.rows=2;typed.placeholder='Viết câu hỏi bằng tiếng Anh…'
+ typed.autocomplete='off';typed.spellcheck=false;typed.lang='en';typed.required=true
+ typed.setAttribute('aria-label','Viết lại câu hỏi')
+ const replay=add(task,'div','','line')
+ button(replay,'▶ Nghe lại',()=>speak(q))
+ button(replay,'0.7×',()=>speak(q,.7))
+ const check=add(task,'button','Kiểm tra câu hỏi','mainBtn')
+ const help=button(task,'Chưa nhớ',()=>compare(true))
+ const feedback=add(task,'div','','comparison');feedback.setAttribute('aria-live','polite')
+ const clean=s=>normalize(s).replace(/[.,?!:;“”"]/g,'').replace(/\s+/g,' ').trim()
+ typed.onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();task.requestSubmit()}
+ }
+ task.onsubmit=e=>{e.preventDefault();compare(false)}
+ typed.focus({preventScroll:true});task.scrollIntoView({block:'nearest'})
+ function compare(giveUp){
+  if(typed.readOnly)return
+  const value=clean(typed.value)
+  if(!giveUp&&!value){typed.value='';typed.reportValidity();return}
+  const match=value===clean(q)
+  typed.readOnly=true;check.hidden=help.hidden=true
+  add(feedback,'strong',match?'✓ Khớp với câu mẫu!':giveUp?'Câu hỏi mẫu':'Câu bạn viết khác câu mẫu',match?'correct':'different')
+  const sample=add(feedback,'p',q);sample.lang='en'
+  if(!match)button(feedback,'Viết lại lần nữa',()=>{
+   feedback.replaceChildren();typed.value='';typed.readOnly=false;check.hidden=help.hidden=false
+   box.querySelector('#scheduleUS').remove();typed.focus()
+  })
+  showGrades()
+ }
+ }
+ function showGrades(){
+ const section=add(box,'div','');section.id='scheduleUS'
+ add(section,'p','Đọc lại thành tiếng, sau đó chọn mức nhớ để lưu lịch ôn.','sub')
+ const grades=add(section,'div','');grades.id='grades'
  const now=new Date(),options=scheduler.repeat(state[w]?.card||FSRS.createEmptyCard(now),now)
  ;['Quên','Khó','Nhớ','Dễ'].forEach((label,j)=>{
  const model=options[j+1].card,ms=+model.due-now
