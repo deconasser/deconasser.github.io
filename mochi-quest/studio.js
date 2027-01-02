@@ -11,13 +11,13 @@ const rows=bank.flatMap(t=>t.rounds.map(r=>{const id=t.k+'-'+r.n;return {t,r,id,
 const sets=[rows.filter(x=>x.q),rows.filter(x=>!x.q&&x.d[0].some(v=>['s','plain','both'].includes(v))),rows.filter(x=>!x.q&&x.d[0].some(v=>['date','spell','num'].includes(v)))]
 db.marks[3]??={}
 const lookup=new Map(bank.flatMap(t=>t.rounds.map(r=>[t.k+'-'+r.n,{t,r}])))
-sets.push(polarClips.map(([k,n,group,neg,s,e,p,q,text,j,i])=>{
+sets.push(polarClips.map(([k,n,group,neg,s,e,p,q,text,j,i,base])=>{
  const {t,r}=lookup.get(k+'-'+n)
- return {t,r:{...r,s,e,script:text},id:'pol-'+r.file+'-'+s,d:[[group,...(group==='be'&&/^(is|are|isn.t|aren.t)\b/i.test(text.split(' ')[i])?['short']:[])]],neg,p,qEnd:q,j,i}
+ return {t,r:{...r,s,e,script:text},id:'pol-'+r.file+'-'+s,base,d:[['pair-'+base,group,...(['is','are'].includes(base)?['short']:[])]],neg,p,qEnd:q,j,i}
 }))
 titles.push('Khẳng định / Phủ định')
-subs.push('Part 1–4 · Nghe phân biệt')
-tips.push('Nghe một câu và bắt dấu hiệu phủ định, kể cả khi người nói lướt rất nhanh.')
+subs.push('Part 1–4 · Âm n’t')
+tips.push('Nghe và phân biệt dạng khẳng định với dạng rút gọn như aren’t, won’t và can’t.')
 paths.push('M2 7l3 3 6-7M13 13l8 8m0-8-8 8')
 const labels={all:'Tất cả',s:'Có s',plain:'Không s',both:'Nhiều đáp án',num:'Số & mã',spell:'Tên & đánh vần',date:'Ngày tháng'}
 let mode=0,deck=[],pool=[],pos=0,cur,selected='',done=false,review=false,filter='all',part='all',audio=null,start,end,zoom=0,loop=false,raf
@@ -37,16 +37,28 @@ function enter(i){
  const tests=[...new Set(sets[0].map(x=>x.t))]
  select([['all','Ngẫu nhiên · '+tests.length+' đề'],...tests.map(t=>[t.k,'Vol '+t.v+' · Đề '+t.t])],'Đề Part 3','all',v=>{filter=v;build()})
  }else if(i===3){
- select([['all','Trộn tất cả'],['short','is / isn’t · are / aren’t'],['be','is / isn’t · are / aren’t · was / wasn’t'],['can','can / can’t · could / couldn’t'],['do','do / don’t · did / didn’t'],['will','will / won’t · should / shouldn’t'],['have','have / haven’t · has / hasn’t']],'Nhóm âm','all',v=>{filter=v;build()})
+ select([['all','Trộn tất cả · n’t'],...Object.entries(contractionPairs).map(([a,b])=>['pair-'+a,a+' / '+b]),['short','is + are'],['be','Nhóm be'],['can','can + could'],['do','do + does + did'],['will','will + would + should + must'],['have','have + has + had']],'Nhóm âm','all',v=>{filter=v;build()})
  select([['all','Part 1–4'],...[1,2,3,4].map(n=>[n,'Part '+n])],'Phần nghe','all',v=>{part=v;build()})
  }else{
  select((i===1?['all','s','plain','both']:['all','num','spell','date']).map(k=>[k,k==='all'?(i===1?'Trộn hai nhóm':'Trộn tất cả'):labels[k]]),'Nhóm luyện','all',v=>{filter=v;build()})
  select([['all','Part 1 + 4'],['1','Part 1'],['4','Part 4']],'Phần nghe','all',v=>{part=v;build()})
  }
- $('guide').textContent=['Chỉ ghi từ khóa. Khi nghe “but”, “actually” hoặc “instead”, kiểm tra xem người nói có đổi ý không.','Chú ý cả âm /s/, /z/ và /ɪz/. Chữ s cuối từ không phải lúc nào cũng biểu thị số nhiều.','Chia số thành cụm. Khi nghe “sorry” hoặc “I mean”, chờ người nói sửa thông tin.','Tập trung nghe cả cụm. Nếu một vế có phủ định như not, n’t, no hoặc never, hãy chọn Phủ định.'][i]
+ $('guide').textContent=['Chỉ ghi từ khóa. Khi nghe “but”, “actually” hoặc “instead”, kiểm tra xem người nói có đổi ý không.','Chú ý cả âm /s/, /z/ và /ɪz/. Chữ s cuối từ không phải lúc nào cũng biểu thị số nhiều.','Chia số thành cụm. Khi nghe “sorry” hoặc “I mean”, chờ người nói sửa thông tin.','Nghe cả cụm, chú ý nguyên âm và nhịp nói. Sau khi chọn, nghe lại ở 0.65× rồi kiểm tra ở 1×.'][i]
  build()
 }
 function build(){
+ if(mode===3){
+  const possible=sets[3].filter(x=>filter==='all'||x.d[0].includes(filter))
+  const parts=$('filters').lastElementChild
+  for(const o of parts.options){
+   if(o.value==='all')continue
+   const items=possible.filter(x=>x.r.part==o.value)
+   const positive=new Set(items.filter(x=>!x.neg).map(x=>x.base))
+   o.disabled=!items.some(x=>x.neg&&positive.has(x.base))
+  }
+  if(parts.selectedOptions[0]?.disabled)parts.value=part='all'
+ }
+
  pool=sets[mode].filter(x=>(filter==='all'||(mode?x.d[0].includes(filter):x.t.k==filter))&&(part==='all'||x.r.part==part))
  if(review)pool=pool.filter(x=>db.marks[mode][x.id]===false)
  if(!pool.length&&review){review=false;return build()}
@@ -58,13 +70,15 @@ function build(){
  const a=shuffle(pool.filter(x=>x.d[0].includes('s'))),b=shuffle(pool.filter(x=>x.d[0].includes('plain')))
  deck=[];while(a.length||b.length)deck.push(...shuffle([...a.splice(-5),...b.splice(-5)]))
  }else if(mode===3&&!review){
- const yes=shuffle(pool.filter(x=>!x.neg)),no=shuffle(pool.filter(x=>x.neg))
- const count=Math.min(yes.length,no.length)
- deck=[]
- for(let j=0;j<count;j+=10){
-  const end=Math.min(j+10,count)
-  deck.push(...shuffle([...yes.slice(j,end),...no.slice(j,end)]))
+ const rank=x=>db.marks[3][x.id]===true?1:0
+ const balanced=[]
+ for(const base of Object.keys(contractionPairs)){
+  const items=pool.filter(x=>x.base===base)
+  const side=neg=>shuffle(items.filter(x=>x.neg===neg)).sort((a,b)=>rank(a)-rank(b))
+  const yes=side(0),no=side(1),n=Math.min(yes.length,no.length)
+  balanced.push(...yes.slice(0,n),...no.slice(0,n))
  }
+ deck=shuffle(balanced)
  }else deck=shuffle(pool)
  pos=0;render()
 }
@@ -90,7 +104,7 @@ function render(){
  if(mode===3){
  $('task').textContent='Nghe phân biệt'
  $('source').innerHTML='Vol '+esc(t.v)+' · Đề '+esc(t.t)+' · Part '+r.part+'<b>Nghe câu</b>'
- $('question').innerHTML='<h2>Bạn có nghe thấy dấu hiệu phủ định?</h2><div class="tip">Chọn <b>Phủ định</b> nếu trong câu có ít nhất một cụm phủ định. Lời thoại sẽ mở sau khi bạn chọn.</div>'
+ $('question').innerHTML='<h2>Bạn có nghe thấy dạng rút gọn n’t?</h2><div class="tip">Chọn <b>Phủ định</b> nếu nghe thấy dạng như isn’t hoặc won’t. Lời thoại sẽ mở sau khi bạn chọn.</div>'
  $('entry').innerHTML='<div class="pairButtons" id="pair"></div><p class="hint">Nghe ở 1× trước. Sau khi trả lời, bạn có thể nghe chậm riêng cụm cần phân biệt.</p>'
  $('check').hidden=true
  ;['Khẳng định','Phủ định'].forEach((name,index)=>{
@@ -136,6 +150,7 @@ function judge(index){
   stop();start=a;end=b;audio.playbackRate=speed;$('speed').value=speed+'×'
   $('seek').max=end-start;audio.currentTime=start;play()
  }
+ $('result').firstElementChild.append('Cặp âm · '+cur.base+' / '+contractionPairs[cur.base])
  button('↻ Cụm chậm · 0.65×',()=>replay(p,qEnd,.65),'again')
  button('▶ Cả câu · 1×',()=>replay(r.s,r.e,1),'again')
  $('next').className='ready';$('next').textContent=pos+1===deck.length?'Lượt mới →':'Câu tiếp →'
