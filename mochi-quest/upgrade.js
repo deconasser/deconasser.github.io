@@ -154,7 +154,11 @@ setInterval(()=>{
 window.addEventListener('storage',e=>{
  if(e.key===cache||e.key===limitKey){records=saved();notify();boundary=0}
 })
+const voiceKey='mochi-auto-pronounce'
+let autoRead=localStorage.getItem(voiceKey)!=='off'
+window.addEventListener('pagehide',()=>window.speechSynthesis?.cancel())
 function draw(){
+ window.speechSynthesis?.cancel()
  root.replaceChildren()
  opened=false
  const panel=node('section','upgradePanel')
@@ -252,17 +256,35 @@ function draw(){
  card.append(category,art,word,flip)
  const back=node('div','deckBack')
  const actions=node('div','deckActions')
- const soundBtn=btn('🔊 Đọc từ',()=>{
+ const soundBtn=btn('🔊 Đọc từ',readWord)
+ const toggleVoice=btn('',()=>{
+  autoRead=!autoRead
+  updateVoice()
+  if(!autoRead)speechSynthesis.cancel()
+  else readWord()
+  localStorage.setItem(voiceKey,autoRead?'on':'off')
+ },'autoVoice')
+ function updateVoice(){
+  toggleVoice.textContent='Tự đọc · '+(autoRead?'Bật':'Tắt')
+  toggleVoice.setAttribute('aria-pressed',autoRead)
+ }
+ updateVoice()
+ function readWord(){
   if(!window.speechSynthesis)return
   speechSynthesis.cancel()
   const utterance=new SpeechSynthesisUtterance(x.w);utterance.lang='en-US';utterance.rate=.86
+  soundBtn.textContent='🔊 Đọc từ'
+  utterance.onerror=e=>{
+   if(e.error==='not-allowed')soundBtn.textContent='🔊 Bấm để nghe'
+  }
   speechSynthesis.speak(utterance)
- })
+ }
  const skip=btn('Bỏ qua →',()=>{skipped.add(x.w);start(choice,'',true)})
  actions.append(btn('Lật thẻ',reveal,'primary'),skip)
  const lower=node('div','deckTools')
- if(window.speechSynthesis)lower.append(soundBtn)
+ if(window.speechSynthesis)lower.append(soundBtn,toggleVoice)
  panel.append(meter,card,back,actions,lower)
+ if(autoRead)readWord()
  function rate({ms,card,rating}){
   const all=saved(),old=all[x.w],now=Date.now()
   if(old?.due!==state[x.w]?.due||(!old&&groups(all).left===0)){start(choice);return}
@@ -313,7 +335,7 @@ function draw(){
    form.replaceWith(card)
    card.classList.add('flipped');card.onclick=null;flip.remove()
    back.append(feedback)
-   if(window.speechSynthesis)lower.append(soundBtn)
+   if(window.speechSynthesis)lower.append(soundBtn,toggleVoice)
    showAnswer()
    feedback.scrollIntoView({block:'nearest'})
   }
