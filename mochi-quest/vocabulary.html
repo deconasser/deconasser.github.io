@@ -45,9 +45,36 @@ h1{margin:5px 0 20px}
 .recallFeedback.right{background:#def8ed;color:#12614c}
 .recallFeedback.wrong{background:#fff0eb;color:#95372b}
 .studyGrid:has(.recallForm) .notebook{display:none}
+.studyTabs{display:flex;gap:6px;margin:0 0 18px;padding:5px;background:#eae6fc;border-radius:18px;width:fit-content;max-width:100%}
+.studyTabs button{background:transparent;color:#60548d;padding:11px 18px;box-shadow:none}
+.studyTabs [aria-pressed=true],#contextPractice .primary{background:#6643d3;color:white;box-shadow:0 3px #47279c}
+#contextPractice{padding:clamp(15px,4vw,32px);background:white;border:1px solid var(--line);border-radius:26px;max-width:800px;box-shadow:0 9px 25px #31176609}
+.gapRow,.gapForm{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0;flex-wrap:wrap}
+#gapFilter,#gapInput{color:var(--ink);font:inherit;min-width:0;max-width:100%;padding:12px;border:1px solid #dad5f2;border-radius:14px;background:white}
+#gapFilter{font-size:14px;font-weight:650}
+#gapInput{flex:1 1 170px;font-size:18px}
+#gapInput:focus{outline:3px solid #7752e52b;border-color:#7955df}
+#gapProgress{width:100%;height:9px;accent-color:#704ce2}
+#gapScore,.gapHint{color:#6550ac;font-weight:650}
+.gapPrompt{padding:clamp(17px,4vw,32px);background:linear-gradient(140deg,#f1efff,#faf4ff);border:1px solid #ddd4fe;border-radius:22px;margin:16px 0}
+.gapPhrase{font-size:clamp(21px,3vw,28px);line-height:1.65;font-weight:600;margin:12px 0 0;overflow-wrap:anywhere}
+.gapPhrase mark{background:#e2dafd;color:#512fc2;padding:0 7px;border-radius:7px}
+#gapArea button{margin:5px 3px}
+#gapArea .primary{padding:13px 19px}
+.gapNext{width:100%}
+#gapArea h2{margin:22px 0 10px}
+.gapInfo{color:var(--muted);font-size:14px;margin-top:18px}
+@media(max-width:500px){.studyTabs button{font-size:13px;padding:10px}.gapRow button{padding:9px;font-size:13px}#gapFilter{padding:10px 5px}.gapForm .primary{width:100%}}
 </style></head>
 <body><header class="top row"><a class="brand" href="index.html"><img src="mochi.svg?v=2" alt="">Mochi Quest</a><nav><a href="index.html">Listening</a><a href="reading.html">Reading</a><a href="game.html">Game</a></nav></header>
 <main><small>MOCHI QUEST　/　FLASHCARDS</small><h1>Nâng cấp từ vựng</h1>
+<div class="studyTabs"><button id="cardsTab">Thẻ từ</button><button id="gapTab">Ôn theo ngữ cảnh</button></div>
+<section id="contextPractice" hidden>
+<div class="gapRow"><select id="gapFilter" aria-label="Nhóm từ ôn"><option value="all" data-label="Tất cả"></option><option value="study" data-label="Đang học"></option><option value="known" data-label="Đã thuộc"></option><option value="wrong" data-label="Câu sai"></option></select><button id="gapShuffle">↻ Xáo lại</button></div>
+<div class="gapRow"><strong id="gapPosition"></strong><span id="gapScore"></span></div>
+<progress id="gapProgress" aria-label="Tiến độ"></progress><div id="gapArea"></div>
+<p class="gapInfo">Điền đúng dạng từ trong câu ví dụ gốc. Kết quả luyện tập được lưu riêng và không thay đổi lịch ôn FSRS.</p>
+</section>
 <div class="studyGrid"><section id="body"></section>
 <aside><div class="tip"><img src="mochi.svg?v=2" alt=""><div><b>FSRS · Mục tiêu nhớ 90%</b><p>Lật thẻ, nhìn nghĩa và gõ lại từ. Kiểm tra chính tả xong, bạn hãy chọn mức nhớ để hẹn ngày ôn.</p></div></div>
 <section class="notebook"><h2>Sổ ôn tập</h2>
@@ -55,4 +82,4 @@ h1{margin:5px 0 20px}
 <select id="archive" aria-label="Trạng thái"><option value="all">Đã học · Mọi bộ</option><option value="known">Đã thuộc</option><option value="study">Đang học lại hoặc học mới</option><option value="due">Đến hạn ôn</option></select>
 <input type="search" id="search" aria-label="Tìm trong sổ ôn" placeholder="Tìm từ hoặc nghĩa tiếng Việt…"><div id="historyList"></div>
 </section></aside></div></main>
-<script src="fsrs.js"></script><script src="ielts89.js?v=contexts1"></script><script src="rare.js"></script><script src="upgrade.js?v=fox2"></script></body></html>
+<script src="fsrs.js"></script><script src="ielts89.js?v=contexts1"></script><script src="rare.js"></script><script src="upgrade.js?v=gap1"></script></body></html>

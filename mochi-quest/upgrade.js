@@ -284,7 +284,7 @@ function draw(){
  const lower=node('div','deckTools')
  if(window.speechSynthesis)lower.append(soundBtn,toggleVoice)
  panel.append(meter,card,back,actions,lower)
- if(autoRead)readWord()
+ if(autoRead&&location.hash!=='#context')readWord()
  function rate({ms,card,rating}){
   const all=saved(),old=all[x.w],now=Date.now()
   if(old?.due!==state[x.w]?.due||(!old&&groups(all).left===0)){start(choice);return}
@@ -391,5 +391,102 @@ function draw(){
  info.innerHTML='<summary>Lịch ôn và nguồn</summary>Bộ Hiếm nhất dùng ngưỡng Zipf ≤ 2,8 của wordfreq. Gõ lại từ rồi tự chọn mức nhớ. FSRS · Mục tiêu ghi nhớ 90%. Học từ mới theo bước 1 và 10 phút, học lại sau 10 phút nếu quên thẻ ôn. Các mốc ngày do FSRS tính riêng từng từ. Hạn mức từ mới tách giữa bộ từ hiếm và bộ IELTS 8–9. Lịch lưu trong trình duyệt. Từ hiếm được chọn theo tần suất tiếng Anh và đối chiếu với 8 Vol cùng các bài Cambridge trên Engnovate. Ví dụ được biên soạn cho Mochi. Hình minh họa từ Twemoji (CC BY 4.0) và emoji thiết bị. <a href="https://github.com/jdecked/twemoji">Twemoji</a> · <a href="https://github.com/open-spaced-repetition/ts-fsrs">ts-fsrs</a>'
  panel.append(info)
 }
-start('all',query.get('word'))
+const forms={"supplicate": "supplicated", "surmise": "surmised", "wince": "winced", "prattle": "prattled", "spurn": "spurned", "relent": "relented", "ruminate": "ruminated", "chromosome": "chromosomes", "procure": "procured", "bolster": "bolstered", "ravage": "ravaged", "pressurize": "pressurized", "decentralize": "decentralized", "quark": "quarks", "scuttle": "scuttled", "poach": "poaching", "enjoin": "enjoined", "preteen": "preteens", "haul": "hauled"}
+const gapKey='mochi-context-v1'
+const normGap=s=>s.normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[‐‑–]/g,'-').replace(/\s+/g,' ').trim()
+const gapState=()=>JSON.parse(localStorage.getItem(gapKey)||'{}')
+const area=$('gapArea'),filterGap=$('gapFilter')
+let savedWords,queue=[],position=0,score=0
+function mode(){
+ const gap=location.hash==='#context'
+ document.querySelector('.studyGrid').hidden=gap;$('contextPractice').hidden=!gap
+ $('cardsTab').setAttribute('aria-pressed',!gap)
+ $('gapTab').setAttribute('aria-pressed',gap)
+ if(gap){window.speechSynthesis?.cancel();beginGap()}
+ else if(!root.children.length)start('all',query.get('word'))
+}
+$('cardsTab').onclick=()=>location.hash='cards'
+$('gapTab').onclick=()=>location.hash='context'
+window.addEventListener('hashchange',mode)
+filterGap.onchange=()=>beginGap()
+$('gapShuffle').onclick=()=>beginGap(true)
+function beginGap(reset=false){
+ const state=saved(),results=gapState()
+ const all=[...byName.values()].filter(x=>state[x.w]?.due)
+ savedWords=new Set(all.map(x=>x.w))
+ const groups={all,study:all.filter(x=>!learned(state[x.w])),known:all.filter(x=>learned(state[x.w])),wrong:all.filter(x=>results[x.w]===false)}
+ for(const option of filterGap.options)option.textContent=option.dataset.label+' · '+groups[option.value].length
+ queue=shuffle(groups[filterGap.value]);position=score=0
+ if(!reset)queue.sort((a,b)=>Number(results[a.w]===true)-Number(results[b.w]===true))
+ renderGap()
+}
+function progressGap(){
+ $('gapScore').textContent='Đúng '+score+' · Sai '+(position-score)
+ $('gapProgress').max=queue.length||1;$('gapProgress').value=position
+}
+function renderGap(focus=false){
+ const x=queue[position],n=queue.length
+ area.replaceChildren();progressGap()
+ $('gapPosition').textContent=n?'Câu '+Math.min(n,position+1)+' / '+n:'Chưa có câu'
+ if(!x){
+  const wrong=filterGap.value==='wrong'
+  area.append(node('h2','',n?'Hoàn thành · '+score+'/'+n+' câu đúng':wrong?'Không có câu sai cần ôn':'Chưa có từ trong nhóm này'))
+  if(!n&&!wrong)area.append(node('p','','Hãy học và chọn mức nhớ cho một thẻ để mở câu ví dụ tương ứng.'))
+  if(n)area.append(btn('Luyện lượt mới',()=>beginGap(true),'primary'))
+  if(position>score)area.append(btn('Ôn câu sai',()=>{filterGap.value='wrong';beginGap()}))
+  area.append(btn('Về thẻ từ',()=>location.hash='cards'))
+  return
+ }
+ const answer=forms[x.w]||x.w
+ const pattern=new RegExp('(?<![a-z])'+answer.replace(/[.*+?^$()|[\]\\{}]/g,'\\$&')+'(?![a-z])','gi')
+ const prompt=node('div','gapPrompt'),phrase=node('p','gapPhrase')
+ phrase.lang='en'
+ function sentence(reveal){
+  phrase.replaceChildren()
+  x.example.split(pattern).forEach((piece,i)=>{
+   if(i)phrase.append(node('mark','',reveal?x.example.match(pattern)[i-1]:'_____'))
+   phrase.append(piece)
+  })
+ }
+ sentence(false)
+ prompt.append(node('small','','ĐIỀN TỪ VÀO CÂU'),phrase)
+ const form=node('form','gapForm'),field=node('input',''),submit=node('button','primary','Kiểm tra')
+ field.id='gapInput';field.lang='en';field.autocomplete='off';field.spellcheck=false;field.autocapitalize='none'
+ field.setAttribute('autocorrect','off');field.setAttribute('aria-label','Từ còn thiếu')
+ field.placeholder='Gõ từ hoặc cụm từ…';field.required=true
+ const hint=node('div','gapHint'),message=node('div','')
+ message.setAttribute('aria-live','polite')
+ const clue=btn('Gợi ý nghĩa',()=>{hint.textContent=x.vi;clue.hidden=true})
+ const giveUp=btn('Chưa nhớ',()=>finish(false))
+ const row=node('div','gapRow')
+ row.append(clue,giveUp)
+ form.append(field,submit)
+ area.append(prompt,form,row,hint,message)
+ if(focus)field.focus()
+ let done=false
+ form.onsubmit=e=>{
+  e.preventDefault()
+  if(!field.value.trim()){field.value='';field.reportValidity();return}
+  finish(normGap(field.value)===normGap(answer))
+ }
+ function finish(ok){
+  if(done)return
+  done=true;sentence(true)
+  field.readOnly=true;submit.hidden=true;row.hidden=true;hint.hidden=true
+  const results=gapState();results[x.w]=ok
+  try{localStorage.setItem(gapKey,JSON.stringify(results))}catch{message.append(node('p','','Không lưu được kết quả trên máy.'))}
+  filterGap.querySelector('[value=wrong]').textContent='Câu sai · '+Object.keys(results).filter(w=>!results[w]&&savedWords.has(w)).length
+  const feedback=node('div','recallFeedback '+(ok?'right':'wrong'))
+  const fox=node('img','feedbackFox');fox.src='mochi.svg?v=2';fox.alt=''
+  feedback.append(fox,node('strong','',ok?'✓ Chính xác!':'Đáp án · '+answer),node('div','',x.w+' '+x.ipa+' · '+x.vi))
+  if(!ok&&normGap(field.value)===normGap(x.w))feedback.append(node('p','','Bạn nhớ đúng từ gốc. Câu này cần dạng “'+answer+'”.'))
+  message.append(feedback)
+  if(ok)score++
+  position++;progressGap()
+  const next=btn(position===n?'Xem kết quả →':'Câu tiếp →',()=>renderGap(true),'primary gapNext')
+  message.append(next);next.focus({preventScroll:true});next.scrollIntoView({block:'nearest'})
+ }
+}
+mode()
+
 })()
