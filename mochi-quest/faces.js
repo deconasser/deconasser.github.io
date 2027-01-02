@@ -58,10 +58,16 @@ petMood=function(mood){
 setInterval(()=>{
  if(document.hidden||modal.open||pet.matches('.love,.win,.retry'))return
  flash(sound.paused?['wink','giggling','sleepy','wow','kiss'][rest++%5]:'listening',1250)
-},8300)
+},5600)
 sound.addEventListener('playing',()=>flash('listening',1200))
 const style=document.createElement('style')
 style.textContent=`
+@media(prefers-reduced-motion:no-preference){
+ #fox:not(.listening,.retry,.love,.win) #head{transform-origin:100px 130px;animation:mochiNod 4.4s ease-in-out infinite!important}
+ #fox:not(.listening,.retry,.love,.win):hover #head{animation-duration:1.8s!important}
+ @keyframes mochiNod{0%,100%{transform:rotate(-3deg)}35%{transform:translateY(-3px) rotate(5deg)}60%{transform:rotate(2deg)}75%{transform:translateY(2px) rotate(-4deg)}}
+}
+
 #fox .moodIcon,.runner .moodIcon{position:absolute;left:88%;top:32%;color:#ffacc8;font:bold 28px Georgia;text-shadow:0 1px 3px #64266b;animation:popMood 1.48s both!important;pointer-events:none}
 .runner .moodIcon{font-size:18px;top:51%;left:98%}
 #fox:has(.moodIcon):after,.runner:has(.moodIcon):after{display:none}

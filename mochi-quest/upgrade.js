@@ -334,7 +334,13 @@ function draw(){
    if(!ok)feedback.append(node('div','','Đáp án đúng · '+x.w))
    form.replaceWith(card)
    card.classList.add('flipped');card.onclick=null;flip.remove()
+   const fox=node('img','feedbackFox')
+   fox.src='mochi.svg?v=2';fox.alt=''
+   feedback.prepend(fox)
    back.append(feedback)
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    fox.animate((ok?['none','translateY(-9px) rotate(10deg)','none','translateY(-5px) rotate(-8deg)','none']:['none','rotate(-18deg)','rotate(9deg)','rotate(-5deg)','none']).map(transform=>({transform})),{duration:850,easing:'ease-in-out'})
+   }
    if(window.speechSynthesis)lower.append(soundBtn,toggleVoice)
    showAnswer()
    feedback.scrollIntoView({block:'nearest'})

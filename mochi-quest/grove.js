@@ -1,14 +1,6 @@
 (()=>{
-const dock=document.createElement('div')
-dock.className='fxDock'
-document.querySelector('header').after(dock)
-dock.append($('halloween'))
 const styles=document.createElement('style')
 styles.textContent=`
-@media(max-width:1250px){
-.fxDock{display:flex;align-items:center;justify-content:flex-end;padding:10px 14px 0}
-.fxDock button{position:static!important;font-size:12px!important;padding:6px 10px!important}
-}
 #player{container-type:inline-size}
 #player .controls{display:flex;flex-wrap:nowrap;gap:4px;justify-content:space-between}
 #player .controls button{white-space:nowrap;padding:7px clamp(3px,2cqw,10px);font-size:clamp(11px,3.65cqw,14px);line-height:1.4;letter-spacing:normal}
@@ -22,7 +14,6 @@ path.glint{filter:drop-shadow(0 0 3px #ffce47)}
 .grove .arbor{top:0;max-height:38vh}
 .wisp{position:absolute;left:var(--x);bottom:var(--y);width:5px;height:5px;border-radius:50%;background:#fffde3;box-shadow:0 0 4px 2px #ffce57,0 0 11px 5px #ffca5866}
 #dusk .copse{position:absolute;width:15%;right:0;bottom:25%;overflow:visible}
-@media(min-width:961px) and (max-width:1250px){.fxDock{padding-inline:8vw}}
 @media(min-width:961px){
  main{width:88vw}
  header{padding-inline:max(7.3vw,calc(50% - 585px))}

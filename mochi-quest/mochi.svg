@@ -1,4 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 1 176 150" width="96" height="96"><g stroke="#61384b" stroke-width="6" stroke-linejoin="round"><path fill="#ff9749" d="M42 77Q27 7 43 13Q68 20 84 46Q102 42 118 46Q156 2 163 17Q169 36 157 78Q193 134 100 135Q7 132 42 77Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 1 176 150" width="96" height="96"><style>
+@media(prefers-reduced-motion:no-preference){
+ svg>g{transform-origin:100px 112px;animation:sway 4s ease-in-out infinite}
+ #eyes{transform-origin:100px 88px;animation:blink 5s infinite}
+ .blush{animation:glow 3s ease-in-out infinite}
+ .grin{transform-origin:100px 108px;animation:smile 4s ease-in-out infinite}
+ @keyframes sway{0%,100%{transform:rotate(-4deg)}38%{transform:translateY(-3px) rotate(5deg)}70%{transform:translateY(3px) rotate(-1deg)}}
+ @keyframes blink{0%,29%,34%,74%,79%,100%{transform:scaleY(1)}31%,77%{transform:scaleY(.09)}}
+ @keyframes glow{0%,100%{opacity:.5}50%{opacity:1}}
+ @keyframes smile{0%,75%,100%{transform:scaleY(.68)}35%,48%{transform:scaleY(1.15)}}
+}
+</style><g stroke="#61384b" stroke-width="6" stroke-linejoin="round"><path fill="#ff9749" d="M42 77Q27 7 43 13Q68 20 84 46Q102 42 118 46Q156 2 163 17Q169 36 157 78Q193 134 100 135Q7 132 42 77Z"/>
 <path fill="#ffcdc1" stroke="none" d="M47 63L43 28L71 51M132 51L156 28L153 64"/><path fill="#fff6df" stroke="none" d="M38 91Q66 76 100 105Q137 77 162 91Q178 130 100 132Q23 130 38 91"/>
 <path fill="none" stroke="#423659" stroke-width="10" d="M34 88C28 6 173 6 166 88"/>
 <rect x="20" y="70" width="23" height="44" rx="11" fill="#8a77ed"/><rect x="157" y="70" width="23" height="44" rx="11" fill="#8a77ed"/>
