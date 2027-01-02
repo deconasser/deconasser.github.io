@@ -1,5 +1,5 @@
 (()=>{
-const $=id=>document.getElementById(id),{cards,topics,top}=usData
+const $=id=>document.getElementById(id),{cards,topics}=usData
 const key='mochi-us-life-v1',load=()=>JSON.parse(localStorage.getItem(key)||'{}')
 const scheduler=FSRS.fsrs({request_retention:.9,learning_steps:['1m','10m'],relearning_steps:['10m'],enable_fuzz:false})
 let active=0,review=false
@@ -17,7 +17,7 @@ function tab(id){
 }
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
 topics.forEach(([icon,name],i)=>$('topic').add(new Option(icon+' '+name,i)))
-function select(i,card){review=false;active=i;tab('work');draw(card);$('work').scrollIntoView({block:'start'})}
+function select(i,card){if(location.hash==='#handbook')location.hash='work';review=false;active=i;tab('work');draw(card);$('work').scrollIntoView({block:'start'})}
 $('topic').onchange=e=>select(+e.target.value)
 $('due').onclick=()=>{review=!review;draw()}
 function draw(chosen){
@@ -119,20 +119,31 @@ function draw(chosen){
  grades.scrollIntoView({block:'nearest'})
  }
 }
+const category=$('group')
+topics.forEach(([icon,title],i)=>category.add(new Option(icon+' '+title,i)))
+const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d').replaceAll('’',"'").trim()
 function library(){
- const s=$('find').value.toLowerCase().trim();$('list').replaceChildren()
- for(const c of cards.filter(c=>c.slice(1).join(' ').toLowerCase().includes(s))){
- const p=add($('list'),'p','');button(p,topics[c[0]][0]+' '+c[1],()=>select(c[0],c));add(p,'span',c[2])
+ const s=fold($('find').value),group=category.value
+ const pool=cards.filter(c=>(group==='all'||(group==='new'?c[0]>=12:c[0]===Number(group)))&&fold(c.slice(1).join(' ')).includes(s))
+ $('list').replaceChildren()
+ $('resultCount').textContent=pool.length+' mục'
+ for(const c of pool){
+ const p=add($('list'),'p','')
+ const text=add(p,'span','')
+ button(text,topics[c[0]][0]+' '+c[1],()=>select(c[0],c))
+ add(text,'span',c[2])
+ const audio=button(p,'▶',()=>speak(c[1]))
+ audio.setAttribute('aria-label','Nghe '+c[1])
  }
- if(!$('list').children.length)$('list').textContent='Không tìm thấy. Thử từ ngắn hơn nhé.'
+ if(!pool.length)$('list').textContent='Không tìm thấy. Thử từ ngắn hơn hoặc chọn tất cả chủ đề.'
 }
-function frequency(){
- const s=$('lookup').value.toLowerCase().trim();$('freqRows').replaceChildren()
- top.forEach(([w,n],i)=>{if(!w.includes(s))return
- const p=add($('freqRows'),'p','');add(p,'span','#'+(i+1));add(p,'b',w);add(p,'span',n+' lượt')
- })
- if(!$('freqRows').children.length)$('freqRows').textContent='Không nằm trong nhóm 1.778 dạng từ này.'
+$('find').oninput=category.onchange=library
+function openLibrary(){
+ tab('library')
+ if(location.hash!=='#handbook')location.hash='handbook'
 }
-$('find').oninput=library;$('lookup').oninput=frequency
-library();frequency();tab('work');draw()
+document.querySelector('[data-tab=library]').onclick=openLibrary
+document.querySelector('[data-tab=work]').onclick=()=>{location.hash='work';tab('work')}
+window.addEventListener('hashchange',()=>tab(location.hash==='#handbook'?'library':'work'))
+library();tab(location.hash==='#handbook'?'library':'work');draw()
 })()
