@@ -36,14 +36,23 @@ h1{margin:5px 0 20px}
 #body .srsGrades button:hover{box-shadow:0 0 0 2px #a48ee8}
 @media(max-width:770px){.studyGrid{grid-template-columns:1fr}main{max-width:555px}#body,.notebook{padding:15px}.top{justify-content:center}h1{font-size:27px;margin-bottom:14px}.top nav a:last-child{display:block}.tip{margin-top:0}.deckMeter progress{max-width:52%}}
 @media(prefers-reduced-motion:reduce){.tip img{animation:none}}
+.recallForm{display:grid;gap:16px;padding:clamp(15px,4vw,28px);border-radius:23px;border:1px solid #dcd4fb;background:linear-gradient(150deg,#eeeaff,#fcf8ff);text-align:center}
+.recallForm strong{font-size:clamp(21px,4vw,28px);line-height:1.35;color:#36275c;overflow-wrap:anywhere}
+.recallForm input{box-sizing:border-box;min-width:0;width:100%;padding:15px;border-radius:14px;font:600 18px system-ui;text-align:center;background:white;color:#392954;border:1px solid #d8d2ee}
+.recallForm input:focus{outline:3px solid #7752e52b;border-color:#7955df}
+.upgradePanel .recallForm button.primary{min-height:48px;font-size:16px;background:#6541cf;color:white;box-shadow:0 3px #482a9c}
+.recallFeedback{padding:12px 15px;margin-top:12px;border-radius:14px;overflow-wrap:anywhere}
+.recallFeedback.right{background:#def8ed;color:#12614c}
+.recallFeedback.wrong{background:#fff0eb;color:#95372b}
+.studyGrid:has(.recallForm) .notebook{display:none}
 </style></head>
 <body><header class="top row"><a class="brand" href="index.html"><img src="mochi.svg" alt="">Mochi Quest</a><nav><a href="index.html">Listening</a><a href="reading.html">Reading</a><a href="game.html">Game</a></nav></header>
 <main><small>MOCHI QUEST　/　FLASHCARDS</small><h1>Nâng cấp từ vựng</h1>
 <div class="studyGrid"><section id="body"></section>
-<aside><div class="tip"><img src="mochi.svg" alt=""><div><b>FSRS · Mục tiêu nhớ 90%</b><p>Thử nhớ nghĩa trước khi lật. Chọn Quên nếu bạn phải xem đáp án mới nhớ ra.</p></div></div>
+<aside><div class="tip"><img src="mochi.svg" alt=""><div><b>FSRS · Mục tiêu nhớ 90%</b><p>Lật thẻ, nhìn nghĩa và gõ lại từ. Kiểm tra chính tả xong, bạn hãy chọn mức nhớ để hẹn ngày ôn.</p></div></div>
 <section class="notebook"><h2>Sổ ôn tập</h2>
 <div class="counts"><button data-list="study"><strong id="studyCount"></strong>Đang học</button><button data-list="known"><strong id="reviewCount"></strong>Đã thuộc</button><button data-list="due"><strong id="dueCount"></strong>Đến hạn</button></div>
 <select id="archive" aria-label="Trạng thái"><option value="all">Đã học · Mọi bộ</option><option value="known">Đã thuộc</option><option value="study">Đang học lại hoặc học mới</option><option value="due">Đến hạn ôn</option></select>
 <input type="search" id="search" aria-label="Tìm trong sổ ôn" placeholder="Tìm từ hoặc nghĩa tiếng Việt…"><div id="historyList"></div>
 </section></aside></div></main>
-<script src="fsrs.js"></script><script src="ielts89.js?v=contexts1"></script><script src="rare.js"></script><script src="upgrade.js?v=fsrs1"></script></body></html>
+<script src="fsrs.js"></script><script src="ielts89.js?v=contexts1"></script><script src="rare.js"></script><script src="upgrade.js?v=recall2"></script></body></html>

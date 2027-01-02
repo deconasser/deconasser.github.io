@@ -260,12 +260,6 @@ function draw(){
  })
  const skip=btn('Bỏ qua →',()=>{skipped.add(x.w);start(choice,'',true)})
  actions.append(btn('Lật thẻ',reveal,'primary'),skip)
- if(!state[x.w]){
-  const easy=schedule(null)[3]
-  const known=btn('Đã biết · '+easy.interval,()=>rate(easy))
-  known.title='Đánh dấu Dễ và đưa vào sổ ôn'
-  actions.append(known)
- }
  const lower=node('div','deckTools')
  if(window.speechSynthesis)lower.append(soundBtn)
  panel.append(meter,card,back,actions,lower)
@@ -289,7 +283,42 @@ function draw(){
  function reveal(){
   if(opened)return
   opened=true
-  card.classList.add('flipped');card.onclick=null;flip.remove()
+  window.speechSynthesis?.cancel()
+  const form=node('form','recallForm')
+  const meaning=node('strong','',x.vi)
+  const input=node('input','')
+  input.id='recallWord';input.lang='en';input.autocomplete='off'
+  input.spellcheck=false;input.autocapitalize='none'
+  input.setAttribute('autocorrect','off');input.enterKeyHint='done'
+  input.placeholder='Gõ lại từ tiếng Anh…'
+  input.setAttribute('aria-label','Gõ lại từ tiếng Anh')
+  input.required=true
+  const submit=node('button','primary','Kiểm tra')
+  submit.type='submit'
+  form.append(node('span','deckTag','NHỚ MẶT CHỮ · VI → EN'),meaning,input,submit)
+  card.replaceWith(form)
+  actions.replaceChildren(skip);lower.replaceChildren()
+  input.focus()
+  form.onsubmit=e=>{
+   e.preventDefault()
+   if(!form.isConnected)return
+   const guess=input.value.trim()
+   if(!guess){input.value='';input.reportValidity();return}
+   const clean=s=>s.normalize('NFKC').toLowerCase().replace(/[‘’]/g,"'").replace(/[‐‑–]/g,'-').replace(/\s+/g,' ').trim()
+   const ok=clean(guess)===clean(x.w)
+   const feedback=node('div','recallFeedback '+(ok?'right':'wrong'))
+   feedback.setAttribute('role','status')
+   feedback.append(node('strong','',ok?'✓ Đúng chính tả!':'Chưa đúng · Bạn gõ “'+guess+'”'))
+   if(!ok)feedback.append(node('div','','Đáp án đúng · '+x.w))
+   form.replaceWith(card)
+   card.classList.add('flipped');card.onclick=null;flip.remove()
+   back.append(feedback)
+   if(window.speechSynthesis)lower.append(soundBtn)
+   showAnswer()
+   feedback.scrollIntoView({block:'nearest'})
+  }
+ }
+ function showAnswer(){
 
   const item=node('div','sense')
   item.append(node('b','',x.vi))
@@ -331,7 +360,7 @@ function draw(){
   }))
  }
  const info=node('details','deckCredit')
- info.innerHTML='<summary>Lịch ôn và nguồn</summary>Bộ Hiếm nhất dùng ngưỡng Zipf ≤ 2,8 của wordfreq. Nút Đã biết chấm Dễ ngay. FSRS · Mục tiêu ghi nhớ 90%. Học từ mới theo bước 1 và 10 phút, học lại sau 10 phút nếu quên thẻ ôn. Các mốc ngày do FSRS tính riêng từng từ. Hạn mức từ mới tách giữa bộ từ hiếm và bộ IELTS 8–9. Lịch lưu trong trình duyệt. Từ hiếm được chọn theo tần suất tiếng Anh và đối chiếu với 8 Vol cùng các bài Cambridge trên Engnovate. Ví dụ được biên soạn cho Mochi. Hình minh họa từ Twemoji (CC BY 4.0) và emoji thiết bị. <a href="https://github.com/jdecked/twemoji">Twemoji</a> · <a href="https://github.com/open-spaced-repetition/ts-fsrs">ts-fsrs</a>'
+ info.innerHTML='<summary>Lịch ôn và nguồn</summary>Bộ Hiếm nhất dùng ngưỡng Zipf ≤ 2,8 của wordfreq. Gõ lại từ rồi tự chọn mức nhớ. FSRS · Mục tiêu ghi nhớ 90%. Học từ mới theo bước 1 và 10 phút, học lại sau 10 phút nếu quên thẻ ôn. Các mốc ngày do FSRS tính riêng từng từ. Hạn mức từ mới tách giữa bộ từ hiếm và bộ IELTS 8–9. Lịch lưu trong trình duyệt. Từ hiếm được chọn theo tần suất tiếng Anh và đối chiếu với 8 Vol cùng các bài Cambridge trên Engnovate. Ví dụ được biên soạn cho Mochi. Hình minh họa từ Twemoji (CC BY 4.0) và emoji thiết bị. <a href="https://github.com/jdecked/twemoji">Twemoji</a> · <a href="https://github.com/open-spaced-repetition/ts-fsrs">ts-fsrs</a>'
  panel.append(info)
 }
 start('all',query.get('word'))
