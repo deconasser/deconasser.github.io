@@ -9,10 +9,20 @@ const paths=['M5 4h10M5 10h6M5 16h3M11 20l1-4 8-8 3 3-8 8z','M2 10v4m5-9v14m5-17
 $('waves').innerHTML=Array.from({length:54},(_,i)=>'<b style="height:'+(9+62*Math.sin(i*.46)**2*(.6+.4*Math.cos(i*2)))+'px;animation-delay:-'+i*.12+'s"></b>').join('')
 const rows=bank.flatMap(t=>t.rounds.map(r=>{const id=t.k+'-'+r.n;return {t,r,id,d:drills[id],q:labCopy.single[id]}})).filter(x=>x.d)
 const sets=[rows.filter(x=>x.q),rows.filter(x=>!x.q&&x.d[0].some(v=>['s','plain','both'].includes(v))),rows.filter(x=>!x.q&&x.d[0].some(v=>['date','spell','num'].includes(v)))]
+db.marks[3]??={}
+const lookup=new Map(bank.flatMap(t=>t.rounds.map(r=>[t.k+'-'+r.n,{t,r}])))
+sets.push(polarClips.map(([k,n,group,neg,s,e,p,q,text,j,i])=>{
+ const {t,r}=lookup.get(k+'-'+n)
+ return {t,r:{...r,s,e,script:text},id:'pol-'+r.file+'-'+s,d:[[group,...(group==='be'&&/^(is|are|isn.t|aren.t)\b/i.test(text.split(' ')[i])?['short']:[])]],neg,p,qEnd:q,j,i}
+}))
+titles.push('Khẳng định / Phủ định')
+subs.push('Part 1–4 · Nghe phân biệt')
+tips.push('Nghe một câu và bắt dấu hiệu phủ định, kể cả khi người nói lướt rất nhanh.')
+paths.push('M2 7l3 3 6-7M13 13l8 8m0-8-8 8')
 const labels={all:'Tất cả',s:'Có s',plain:'Không s',both:'Nhiều đáp án',num:'Số & mã',spell:'Tên & đánh vần',date:'Ngày tháng'}
 let mode=0,deck=[],pool=[],pos=0,cur,selected='',done=false,review=false,filter='all',part='all',audio=null,start,end,zoom=0,loop=false,raf
 function button(text,fn,parent,cls=''){const b=document.createElement('button');b.className=cls;b.textContent=text;b.onclick=fn;$(parent).append(b);return b}
-titles.forEach((title,i)=>{let b=button('',()=>{location.hash=['notes','endings','details'][i];if(mode===i)enter(i)},'modes');b.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+title+'<em>'+subs[i]+'</em>'})
+titles.forEach((title,i)=>{let b=button('',()=>{location.hash=['notes','endings','details','polarity'][i];if(mode===i)enter(i)},'modes');b.innerHTML='<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'+title+'<em>'+subs[i]+'</em>'})
 function select(list,label,value,cb){
  const el=document.createElement('select');el.setAttribute('aria-label',label)
  for(const [k,v] of list)el.add(new Option(v,k))
@@ -26,11 +36,14 @@ function enter(i){
  if(!i){
  const tests=[...new Set(sets[0].map(x=>x.t))]
  select([['all','Ngẫu nhiên · '+tests.length+' đề'],...tests.map(t=>[t.k,'Vol '+t.v+' · Đề '+t.t])],'Đề Part 3','all',v=>{filter=v;build()})
+ }else if(i===3){
+ select([['all','Trộn tất cả'],['short','is / isn’t · are / aren’t'],['be','is / isn’t · are / aren’t · was / wasn’t'],['can','can / can’t · could / couldn’t'],['do','do / don’t · did / didn’t'],['will','will / won’t · should / shouldn’t'],['have','have / haven’t · has / hasn’t']],'Nhóm âm','all',v=>{filter=v;build()})
+ select([['all','Part 1–4'],...[1,2,3,4].map(n=>[n,'Part '+n])],'Phần nghe','all',v=>{part=v;build()})
  }else{
  select((i===1?['all','s','plain','both']:['all','num','spell','date']).map(k=>[k,k==='all'?(i===1?'Trộn hai nhóm':'Trộn tất cả'):labels[k]]),'Nhóm luyện','all',v=>{filter=v;build()})
  select([['all','Part 1 + 4'],['1','Part 1'],['4','Part 4']],'Phần nghe','all',v=>{part=v;build()})
  }
- $('guide').textContent=['Chỉ ghi từ khóa. Khi nghe “but”, “actually” hoặc “instead”, kiểm tra xem người nói có đổi ý không.','Chú ý cả âm /s/, /z/ và /ɪz/. Chữ s cuối từ không phải lúc nào cũng biểu thị số nhiều.','Chia số thành cụm. Khi nghe “sorry” hoặc “I mean”, chờ người nói sửa thông tin.'][i]
+ $('guide').textContent=['Chỉ ghi từ khóa. Khi nghe “but”, “actually” hoặc “instead”, kiểm tra xem người nói có đổi ý không.','Chú ý cả âm /s/, /z/ và /ɪz/. Chữ s cuối từ không phải lúc nào cũng biểu thị số nhiều.','Chia số thành cụm. Khi nghe “sorry” hoặc “I mean”, chờ người nói sửa thông tin.','Tập trung nghe cả cụm. Nếu một vế có phủ định như not, n’t, no hoặc never, hãy chọn Phủ định.'][i]
  build()
 }
 function build(){
@@ -44,6 +57,14 @@ function build(){
  }else if(mode===1&&filter==='all'){
  const a=shuffle(pool.filter(x=>x.d[0].includes('s'))),b=shuffle(pool.filter(x=>x.d[0].includes('plain')))
  deck=[];while(a.length||b.length)deck.push(...shuffle([...a.splice(-5),...b.splice(-5)]))
+ }else if(mode===3&&!review){
+ const yes=shuffle(pool.filter(x=>!x.neg)),no=shuffle(pool.filter(x=>x.neg))
+ const count=Math.min(yes.length,no.length)
+ deck=[]
+ for(let j=0;j<count;j+=10){
+  const end=Math.min(j+10,count)
+  deck.push(...shuffle([...yes.slice(j,end),...no.slice(j,end)]))
+ }
  }else deck=shuffle(pool)
  pos=0;render()
 }
@@ -66,7 +87,17 @@ function render(){
  $('source').innerHTML='Vol '+esc(t.v)+' · Đề '+esc(t.t)+' · Part '+r.part+'<b>Câu '+r.n+'</b>'
  $('task').textContent=mode?'Nghe & điền':'Sổ ghi ý'
  $('check').textContent=mode?'Kiểm tra':'So với ghi chú mẫu'
- if(q){
+ if(mode===3){
+ $('task').textContent='Nghe phân biệt'
+ $('source').innerHTML='Vol '+esc(t.v)+' · Đề '+esc(t.t)+' · Part '+r.part+'<b>Nghe câu</b>'
+ $('question').innerHTML='<h2>Bạn có nghe thấy dấu hiệu phủ định?</h2><div class="tip">Chọn <b>Phủ định</b> nếu trong câu có ít nhất một cụm phủ định. Lời thoại sẽ mở sau khi bạn chọn.</div>'
+ $('entry').innerHTML='<div class="pairButtons" id="pair"></div><p class="hint">Nghe ở 1× trước. Sau khi trả lời, bạn có thể nghe chậm riêng cụm cần phân biệt.</p>'
+ $('check').hidden=true
+ ;['Khẳng định','Phủ định'].forEach((name,index)=>{
+  const option=button('',()=>judge(index),'pair')
+  option.innerHTML='<b>'+(index?'−':'+')+'</b>'+name
+ })
+ }else if(q){
  $('question').innerHTML='<h2>'+esc(q[0])+'</h2>'
  q.slice(1).forEach((v,i)=>{
  let c='ABC'[i],b=button('',()=>{if(done)return;selected=c;document.querySelectorAll('.choice').forEach(o=>o.setAttribute('aria-pressed',o===b))},'question','choice')
@@ -86,11 +117,29 @@ function render(){
  $('entry').innerHTML='<label for="answer">Đáp án của bạn</label><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập đáp án câu '+r.n+'…"><div class="hint">'+(mode===1?'Nghe kỹ âm cuối trước khi chốt.':'Giữ số 0 ở đầu số điện thoại và mã.')+'</div>'
  $('answer').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)(done?$('next'):$('check')).click()}
  }
+ if(mode===3)$('speed').value='1×'
  audio=new Audio();audio.preload='metadata';audio.src=r.file;audio.playbackRate=parseFloat($('speed').value)
  audio.onplay=()=>{$('play').textContent='Ⅱ';document.body.classList.add('playing');tick()}
  audio.onpause=()=>{if(audio?.paused)idle()};audio.ontimeupdate=limit
  audio.onerror=()=>{if(audio?.error)$('time').textContent='Lỗi tải audio'}
  segment()
+}
+function judge(index){
+ if(done||mode!==3)return
+ done=true;stop()
+ const {neg,r,id,j,i,p,qEnd}=cur,ok=index===neg
+ db.marks[3][id]=ok;save();stats()
+ document.querySelectorAll('#pair button').forEach((b,k)=>{b.disabled=true;b.setAttribute('aria-pressed',index===k)})
+ const sentence=r.script.split(' ').map((w,k)=>k>=j&&k<=i?'<mark>'+esc(w)+'</mark>':esc(w)).join(' ')
+ $('result').innerHTML='<div class="'+(ok?'good':'bad')+'"><strong>'+(ok?'✓ Chính xác':'Chưa đúng')+' · '+(neg?'Phủ định':'Khẳng định')+'</strong><p class="utterance" lang="en">'+sentence+'</p></div><div class="listenAgain" id="again"></div>'
+ function replay(a,b,speed){
+  stop();start=a;end=b;audio.playbackRate=speed;$('speed').value=speed+'×'
+  $('seek').max=end-start;audio.currentTime=start;play()
+ }
+ button('↻ Cụm chậm · 0.65×',()=>replay(p,qEnd,.65),'again')
+ button('▶ Cả câu · 1×',()=>replay(r.s,r.e,1),'again')
+ $('next').className='ready';$('next').textContent=pos+1===deck.length?'Lượt mới →':'Câu tiếp →'
+ if(innerWidth<821)$('result').scrollIntoView({block:'nearest'})
 }
 function idle(){cancelAnimationFrame(raf);$('play').textContent='▶';document.body.classList.remove('playing')}
 function stop(){audio?.pause();idle()}
@@ -156,6 +205,6 @@ $('check').onclick=()=>{
  $('check').hidden=true;$('next').className='ready';$('next').textContent=pos+1===deck.length?'Lượt mới →':!mode&&deck[pos+1].t!==cur.t?'Đề tiếp →':'Câu tiếp →'
 }
 $('next').onclick=()=>{if(++pos>=deck.length)build();else render();if(innerWidth<821)$('source').scrollIntoView({block:'start'})}
-function route(){enter(Math.max(0,["#notes","#endings","#details"].indexOf(location.hash)))}
+function route(){enter(Math.max(0,["#notes","#endings","#details","#polarity"].indexOf(location.hash)))}
 window.addEventListener("hashchange",route);route()
 })()

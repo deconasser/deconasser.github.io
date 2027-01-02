@@ -10,3 +10,20 @@ textarea,#answer{display:block;width:100%;border:1.5px solid #ded9f6;border-radi
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .cue{display:block;text-align:left;margin:5px 0;background:#f6f5ff;font-weight:500;width:100%}.cue:hover{color:#5033b6}button:disabled{cursor:default}#wrong:disabled{color:#77718c}
 mark{background:#ffeaad;color:#633f11;border-radius:4px;padding:1px 3px} @media(max-width:490px){.paper:not(.big) .sheet{width:128%}.art{top:8px}.hero p{font-size:13px}}
+
+.desk:has(#pair) #question .tip{margin-bottom:0}
+@media(max-width:820px){.desk:has(#pair){gap:8px}.desk:has(#pair) article{padding:12px}.desk:has(#pair) #question .tip{display:none}.desk:has(#pair) h2{margin:8px 0;font-size:16px}.desk:has(#pair) .player{margin:8px 0}.desk:has(#pair) #source{padding-bottom:6px}}
+#modes{grid-template-columns:repeat(4,minmax(0,1fr))}
+#modes button{padding:13px 10px;column-gap:9px;font-size:16px}
+#modes button:nth-child(4) svg{background:#ffe4ef;color:#ac3771}
+.pairButtons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pairButtons button{display:grid;gap:6px;place-items:center;padding:18px 5px;font-size:16px;background:#e7f7f5;color:#136257;border:2px solid transparent}
+.pairButtons button+button{background:#fff0f5;color:#963552}
+.pairButtons b{font-size:24px;line-height:1}
+.pairButtons button[aria-pressed=true]{border-color:currentColor}
+.pairButtons button:disabled[aria-pressed=false]{opacity:.55}
+#result .utterance{font-size:19px;line-height:1.65;margin:10px 0}
+.utterance mark{padding:2px 4px;border-radius:5px;background:#ffdf88}
+#result .listenAgain{display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:0}
+@media(max-width:950px){#modes{grid-template-columns:1fr 1fr}#modes button{font-size:14px;display:flex;flex-direction:row;gap:8px;text-align:left}#modes em{display:none}#modes svg{width:35px;height:35px;flex:none;padding:6px}}
+@media(max-width:420px){#modes button{font-size:13px;padding:7px 4px;gap:4px}.pairButtons button{font-size:14px}}
