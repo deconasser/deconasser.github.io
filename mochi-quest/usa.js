@@ -1,0 +1,100 @@
+(()=>{
+const $=id=>document.getElementById(id),{cards,topics,top}=usData
+const key='mochi-us-life-v1',load=()=>JSON.parse(localStorage.getItem(key)||'{}')
+const scheduler=FSRS.fsrs({request_retention:.9,learning_steps:['1m','10m'],relearning_steps:['10m'],enable_fuzz:false})
+let active=0,review=false
+const add=(el,tag,text,cls='')=>{const child=document.createElement(tag);child.className=cls;child.textContent=text;el.append(child);return child}
+function button(el,text,action,cls){const b=add(el,'button',text,cls);b.type='button';b.onclick=action;return b}
+function speak(text,rate=.9){
+ if(!window.speechSynthesis){$('retry').textContent='Trình duyệt này chưa hỗ trợ đọc câu.';return}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text)
+ u.lang='en-US';u.rate=rate;u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error))$('retry').textContent='Chưa phát được. Hãy thử giọng tiếng Anh trên trình duyệt khác.'}
+ speechSynthesis.speak(u)
+}
+function tab(id){
+ window.speechSynthesis?.cancel()
+ document.querySelectorAll('[data-tab]').forEach(b=>{const on=b.dataset.tab===id;$(b.dataset.tab).hidden=!on;b.setAttribute('aria-pressed',on)})
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab))
+topics.forEach(([icon,name],i)=>$('topic').add(new Option(icon+' '+name,i)))
+function select(i,card){review=false;active=i;tab('work');draw(card);$('work').scrollIntoView({block:'start'})}
+$('topic').onchange=e=>select(+e.target.value)
+$('due').onclick=()=>{review=!review;draw()}
+function draw(chosen){
+ window.speechSynthesis?.cancel()
+ const state=load(),now=Date.now(),due=cards.filter(c=>state[c[1]]?.due<=now).sort((a,b)=>state[a[1]].due-state[b[1]].due)
+ $('topics').replaceChildren()
+ topics.forEach(([icon,name],i)=>{
+ const b=button($('topics'),icon+' '+name,()=>select(i))
+ b.setAttribute('aria-pressed',!review&&active===i);add(b,'span',cards.filter(c=>c[0]===i&&state[c[1]]).length+'/12')
+ })
+ $('due').textContent=review?'← Về bài học':'Ôn ngay · '+due.length
+ const pool=cards.filter(c=>c[0]===active),newCards=pool.filter(c=>!state[c[1]])
+ const card=chosen||(review?due[0]:due.find(c=>c[0]===active)||newCards[0])
+ const box=$('scene');box.replaceChildren();$('retry').textContent=''
+ $('topic').value=card?.[0]??active
+ $('status').textContent=review?'Ôn các chủ đề · '+due.length+' câu đến hạn':(12-newCards.length)+'/12 đã học · '+newCards.length+' tình huống mới'
+ if(!card){
+ add(box,'h2',review?'Chưa có câu đến hạn':'Đã luyện hết chủ đề này')
+ const next=Math.min(...(review?cards:pool).map(c=>state[c[1]]?.due||Infinity))
+ if(isFinite(next))add(box,'p','Lần ôn tới · '+new Date(next).toLocaleString('vi-VN'))
+ button(box,'Chủ đề tiếp theo →',()=>select((active+1)%topics.length),'mainBtn')
+ button(box,'Luyện ngẫu nhiên',()=>select(active,pool[Math.floor(Math.random()*12)]));return
+ }
+ const [i,w,vi,q,r]=card
+ const a=add(box,'div','','bubble'),h=add(a,'div','','line')
+ add(h,'small','NGƯỜI ĐỐI DIỆN')
+ button(h,'▶ Nghe',()=>speak(q));button(h,'0.7×',()=>speak(q,.7))
+ const question=add(a,'p',q);question.lang='en'
+ button(box,'Ẩn lời thoại',e=>{question.hidden=!question.hidden;e.currentTarget.textContent=question.hidden?'Hiện lời thoại':'Ẩn lời thoại'})
+ const mine=add(box,'div','','bubble mine')
+ add(mine,'small','ĐẾN LƯỢT BẠN');const line=add(mine,'p','');line.lang='en'
+ const pos=r.toLowerCase().indexOf(w.toLowerCase())
+ line.append(r.slice(0,pos));const mark=add(line,'mark','_____');line.append(r.slice(pos+w.length))
+ add(mine,'div',vi,'sub')
+ const form=add(box,'form',''),input=add(form,'input','')
+ input.placeholder='Gõ từ hoặc cụm từ tiếng Anh…';input.autocomplete='off';input.spellcheck=false;input.required=true;input.lang='en';input.setAttribute('aria-label','Cụm từ cần điền')
+ add(form,'button','Kiểm tra','mainBtn')
+ button(form,'Chưa biết',()=>finish(false))
+ const normalize=v=>v.trim().toLowerCase().replace(/’/g,"'").replace(/\s+/g,' ')
+ form.onsubmit=e=>{e.preventDefault();if(input.value.trim())finish(normalize(input.value)===normalize(w))}
+ function finish(ok){
+ form.remove();mark.textContent=r.slice(pos,pos+w.length)
+ add(box,'h3',ok?'✓ Đúng rồi!':input.value.trim()?'Câu mẫu dùng “'+w+'”':'Thử nói theo Mochi nhé')
+ const row=add(box,'div','','line')
+ button(row,'▶ Nghe câu đáp',()=>speak(r));button(row,'Nghe chậm',()=>speak(r,.7))
+ add(box,'p','Đọc lại thành tiếng, sau đó chọn mức nhớ để lưu lịch ôn.','sub')
+ const grades=add(box,'div','');grades.id='grades'
+ const now=new Date(),options=scheduler.repeat(state[w]?.card||FSRS.createEmptyCard(now),now)
+ ;['Quên','Khó','Nhớ','Dễ'].forEach((label,j)=>{
+ const model=options[j+1].card,ms=+model.due-now
+ const b=button(grades,label,()=>{
+ const updated=load()
+ if(updated[w]?.due!==state[w]?.due){draw();return}
+ const time=Date.now();model.due=new Date(time+ms);model.last_review=new Date(time)
+ updated[w]={due:time+ms,card:model}
+ try{localStorage.setItem(key,JSON.stringify(updated))}catch{$('retry').textContent='Không lưu được lịch ôn.';return}
+ draw()
+ })
+ add(b,'span',ms<86400000?Math.round(ms/60000)+' phút':Math.round(ms/86400000)+' ngày')
+ })
+ grades.scrollIntoView({block:'nearest'})
+ }
+}
+function library(){
+ const s=$('find').value.toLowerCase().trim();$('list').replaceChildren()
+ for(const c of cards.filter(c=>c.slice(1).join(' ').toLowerCase().includes(s))){
+ const p=add($('list'),'p','');button(p,topics[c[0]][0]+' '+c[1],()=>select(c[0],c));add(p,'span',c[2])
+ }
+ if(!$('list').children.length)$('list').textContent='Không tìm thấy. Thử từ ngắn hơn nhé.'
+}
+function frequency(){
+ const s=$('lookup').value.toLowerCase().trim();$('freqRows').replaceChildren()
+ top.forEach(([w,n],i)=>{if(!w.includes(s))return
+ const p=add($('freqRows'),'p','');add(p,'span','#'+(i+1));add(p,'b',w);add(p,'span',n+' lượt')
+ })
+ if(!$('freqRows').children.length)$('freqRows').textContent='Không nằm trong nhóm 1.778 dạng từ này.'
+}
+$('find').oninput=library;$('lookup').oninput=frequency
+library();frequency();tab('work');draw()
+})()
